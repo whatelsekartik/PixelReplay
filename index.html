@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#191a1d">
+  <meta name="description" content="A little canvas for big ideas. A local-first, 16 by 16 pixel art studio with transaction-based history and deterministic time-lapse replay.">
+  <title>PixelReplay | A little canvas for big ideas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;450;500;550;600;650;700;750;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#191a1d;--panel:#202124;--panel-deep:#1b1c1f;--line:#303135;--muted:#85868e;--faint:#585a62;--text:#eeeef0;--accent:#b9ef82;--accent-dim:#2b3727;--mono:'IBM Plex Mono',monospace;--display-size:432px}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:12px;overflow:hidden;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{color:inherit;border:0;background:none;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.3}button,input,select{outline:none}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}button{touch-action:manipulation}button:not(:disabled){transition:background .16s,color .16s,transform .16s,border-color .16s}button:not(:disabled):active{transform:translateY(1px)}[hidden]{display:none!important}.icon{height:18px;width:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.icon.small{height:14px;width:14px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.mono{font-family:var(--mono)}.app{height:100dvh;min-height:650px;display:flex;flex-direction:column}.topbar{height:78px;flex-shrink:0;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 25px;gap:27px;background:#1d1e21;z-index:10}.brand{display:flex;align-items:center;gap:12px;flex-shrink:0}.brand-mark{width:30px;height:34px;color:var(--accent)}.brand-name{font-size:17px;font-weight:800;letter-spacing:-.7px;line-height:1.3}.brand-name span{color:var(--accent)}.brand-subtitle{font:8px var(--mono);letter-spacing:1.8px;color:var(--muted);margin-top:5px}.top-divider{height:29px;width:1px;background:var(--line)}.document{display:flex;align-items:center;gap:11px;min-width:160px}.document-icon{color:#868991}.document-name{display:flex;align-items:center;gap:6px}.document-name input{width:175px;max-width:24vw;border:0;background:transparent;color:#e4e4e7;font-weight:550;font-size:12px;padding:2px 0}.document-name input:hover{color:#fff}.document-name .icon{color:var(--faint);width:11px;height:11px}.save-status{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);margin-top:4px}.save-dot{width:4px;height:4px;border-radius:50%;background:#7b9d64}.save-status[data-state=saving] .save-dot{background:#d7ba72;animation:pulse 1s infinite}.save-status[data-state=failed]{color:#e9a182}.save-status[data-state=failed] .save-dot{background:#e9a182}.top-actions{display:flex;align-items:center;gap:9px;margin-left:auto;flex-shrink:0}.history-controls{display:flex;align-items:center;gap:3px;padding-right:12px;border-right:1px solid var(--line);margin-right:3px}.icon-button{width:33px;height:33px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:#a3a5ad}.icon-button:hover:not(:disabled){background:#303136;color:#fff}.text-button{height:34px;padding:0 11px;display:inline-flex;gap:8px;align-items:center;justify-content:center;color:#a8a9b1;border-radius:5px;font-size:11px;font-weight:500}.text-button:hover:not(:disabled){background:#2d2e32;color:#fff}.primary-button{height:35px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 15px;background:var(--accent);color:#1c2817;border:1px solid var(--accent);border-radius:5px;font-size:11px;font-weight:700}.primary-button:hover:not(:disabled){background:#cafa9c;border-color:#cafa9c;box-shadow:0 0 0 3px #b9ef820a}.primary-button .icon{width:15px;height:15px;stroke-width:1.9}.studio-shell{flex:1;min-height:0;display:grid;grid-template-columns:69px minmax(0,1fr) 278px}.tool-rail{display:flex;flex-direction:column;align-items:center;border-right:1px solid var(--line);background:#1c1d20;padding:22px 0 17px;gap:11px}.rail-label{font:8px var(--mono);letter-spacing:1.3px;color:#71737b;margin:0 0 8px}.tool-button{width:40px;height:40px;position:relative;display:flex;justify-content:center;align-items:center;color:#8f929c;border:1px solid transparent;border-radius:6px}.tool-button .icon{height:20px;width:20px}.tool-button:hover:not(:disabled){background:#292b2f;color:#e9e9eb}.tool-button[aria-pressed=true]{background:var(--accent);color:#23301b;border-color:#cff6ac;box-shadow:0 3px 13px #0002}.tool-button[aria-pressed=true] .icon{stroke-width:1.9}.tool-key{position:absolute;font:7px var(--mono);right:4px;bottom:3px;opacity:.55}.rail-divider{width:24px;height:1px;background:var(--line);margin:6px 0}.active-color-button{height:32px;width:32px;border:4px solid #1c1d20;outline:1px solid #50534e;border-radius:4px;background:var(--accent);margin-top:3px;box-shadow:3px 3px 0 1px #3a3d36}.rail-bottom{margin-top:auto;display:flex;flex-direction:column;gap:12px;align-items:center}.rail-bottom .icon-button{color:#797c86}.workspace{min-width:0;min-height:0;display:flex;flex-direction:column;background:#191a1d}.workspace-heading{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 27px;flex-shrink:0}.workspace-tab{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:550;color:#d5d5d9}.workspace-tab .icon{width:14px;height:14px;color:var(--muted)}.workspace-tab .tab-number{font:9px var(--mono);color:#666973;margin-left:4px}.template-link{display:flex;align-items:center;gap:7px;color:#858791;font-size:10px;padding:6px 0}.template-link:hover{color:var(--accent)}.template-link .icon{width:12px;height:12px}.canvas-stage{position:relative;flex:1;min-height:0;min-width:0;overflow:auto;display:flex;background-image:radial-gradient(#a4a6ad12 .7px,transparent .7px);background-size:12px 12px;scrollbar-width:thin;scrollbar-color:#45474d transparent}.canvas-assembly{flex:none;margin:auto;padding:32px 42px 13px;animation:canvas-enter .6s cubic-bezier(.16,1,.3,1) both}.canvas-frame{position:relative;width:var(--display-size);height:var(--display-size);box-shadow:0 12px 50px #0003,0 0 0 1px #ffffff17}.pixel-grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);background:#ededdf;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;outline:none!important;isolation:isolate}.pixel{min-width:0;min-height:0;background:#efefe7;box-shadow:inset -1px -1px #35392c13}.pixel.is-empty{background-color:#efefe7}.pixel-grid.grid-off .pixel{box-shadow:none}.pixel-grid.canvas-dark .pixel.is-empty{background-color:#2b2d32}.pixel-grid.canvas-dark .pixel{box-shadow:inset -1px -1px #ffffff0d}.pixel-grid.canvas-checker .pixel.is-empty{background:conic-gradient(#dedfd7 25%,#f1f1ea 0 50%,#dedfd7 0 75%,#f1f1ea 0) 0 0/12px 12px}.pixel-grid.grid-off .pixel{box-shadow:none}.pixel-grid.keyboard-mode .pixel.keyboard-cursor{outline:2px solid #546541;outline-offset:-3px;z-index:1}.pixel-grid.is-replaying{cursor:not-allowed}.ruler-horizontal{position:absolute;left:0;right:0;top:-23px;height:12px;display:grid;grid-template-columns:repeat(16,1fr);color:#676a73;text-align:center;font:8px var(--mono);user-select:none}.ruler-vertical{position:absolute;left:-27px;top:0;bottom:0;width:13px;display:grid;grid-template-rows:repeat(16,1fr);align-items:center;text-align:right;color:#676a73;font:8px var(--mono);user-select:none}.ruler-horizontal span:nth-child(4n),.ruler-vertical span:nth-child(4n){color:#9598a2}.canvas-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font:9px var(--mono);color:#747680;white-space:nowrap}.caption-size{display:flex;align-items:center;gap:6px}.caption-size::before{content:'';display:block;width:4px;height:4px;background:#8da678;border-radius:50%}.canvas-hint{display:flex;align-items:center;justify-content:center;gap:7px;margin:24px 0 0;color:#686a74;font-size:10px}.canvas-hint .icon{height:13px;width:13px}.workspace-controls{height:52px;flex-shrink:0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 21px;background:#1c1d20}.active-tool-info{display:flex;gap:8px;align-items:center;color:#b0b1b9;font-size:10px}.active-tool-info .icon{height:14px;width:14px;color:var(--accent)}kbd{font:9px var(--mono);border:1px solid #3b3d43;border-bottom-width:2px;min-width:18px;padding:2px 4px;text-align:center;border-radius:3px;color:#979aa4;background:#232429}.active-tool-info kbd{margin-left:1px;font-size:8px;padding:1px 4px}.view-controls{display:flex;align-items:center;gap:2px}.view-controls .icon-button{height:27px;width:27px}.view-controls .icon{width:14px;height:14px}.zoom-value{font:10px var(--mono);color:#a9abb4;min-width:48px;height:28px;padding:0 7px}.zoom-value:hover{color:#fff}.control-divider{height:15px;width:1px;margin:0 8px;background:var(--line)}.grid-button{display:flex;align-items:center;gap:6px;border-radius:4px;font-size:10px;height:28px;padding:0 7px;color:#7e818b}.grid-button[aria-pressed=true]{color:#c7c9d0;background:#2c2e33}.grid-button .icon{height:13px;width:13px}.inspector-toggle{display:none}.inspector{border-left:1px solid var(--line);background:#1e1f22;display:flex;flex-direction:column;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#3e4046 transparent;animation:panel-enter .5s .08s both}.inspector-header{display:none}.inspector-section{padding:23px 22px;border-bottom:1px solid var(--line)}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.section-heading h2{margin:0;font-size:11px;font-weight:600;letter-spacing:.05px}.section-note{font:8px var(--mono);color:#72757e;letter-spacing:.5px}.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.swatch{aspect-ratio:1;border-radius:4px;position:relative;min-width:0;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff0c}.swatch:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 3px 8px #0004}.swatch[aria-pressed=true]{outline:2px solid #d5d7d0;outline-offset:2px;z-index:1}.swatch .icon{height:14px;width:14px;stroke-width:2.2;opacity:0}.swatch[aria-pressed=true] .icon{opacity:1}.custom-palette{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.custom-palette .swatch{width:27px;height:27px}.color-label{display:flex;align-items:center;justify-content:space-between;color:#858891;font-size:10px;margin:21px 0 9px}.color-label span:last-child{font:8px var(--mono);color:#686b74}.color-input-row{display:flex;border:1px solid #3b3d43;border-radius:5px;align-items:center;height:39px;padding:4px;background:#24262a;gap:10px}.native-color-wrap{width:28px;height:28px;position:relative;flex-shrink:0;overflow:hidden;border-radius:3px;background:var(--accent)}input[type=color]{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);padding:0;border:0;cursor:pointer;background:none}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0}input[type=color]::-moz-color-swatch{border:0}.hex-input{background:none;border:0;width:100%;min-width:0;font:11px var(--mono);color:#d6d8de;letter-spacing:.5px;text-transform:uppercase;padding:4px 0}.color-input-row .icon-button{width:27px;height:27px;color:#7f828b}.color-input-row .icon{width:14px;height:14px}.rgb-values{display:flex;justify-content:space-between;gap:8px;padding:10px 2px 0;font:8px var(--mono);color:#71747e}.rgb-values b{font-weight:400;color:#a5a7b0;margin-left:5px}.artwork-section{padding-top:20px;padding-bottom:21px}.artwork-section .section-heading{margin-bottom:15px}.dimension-label{font:8px var(--mono);color:#8c8f99;border:1px solid #373940;border-radius:3px;padding:3px 5px}.stat-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:10px;color:#878a94}.stat-row .stat-value{font:10px var(--mono);color:#d5d6dc;display:flex;align-items:center;gap:6px}.stat-value small{font-size:9px;color:#666974;margin-left:-2px}.coverage-track{height:3px;background:#303239;margin:11px 0 15px;border-radius:1px;overflow:hidden}.coverage-fill{height:100%;width:0;background:var(--accent);transition:width .2s}.most-used-swatch{height:9px;width:9px;display:inline-block;border-radius:2px;border:1px solid #ffffff15;background:#484b52}.history-section{flex:1;min-height:178px;padding-top:20px;padding-bottom:16px}.history-section .section-heading{margin-bottom:15px}.history-list{list-style:none;margin:0;padding:0}.history-empty{text-align:center;padding:7px 0 13px}.history-empty .icon{height:23px;width:23px;margin:0 auto 10px;color:#535762}.history-empty p{font-size:10px;color:#999ca6;margin:0}.history-empty small{display:block;font-size:9px;line-height:1.7;color:#656973;margin-top:5px}.history-row{display:flex;align-items:center;gap:9px;min-height:38px}.history-row>.icon{height:13px;width:13px;color:#7d828b}.history-row:first-child>.icon{color:var(--accent)}.history-row-main{font-size:10px;color:#b4b7bf;line-height:1.7;flex:1}.history-row-main small{font:8px var(--mono);color:#696d76;display:block}.history-row-time{font:8px var(--mono);color:#686c75;align-self:flex-start;padding-top:5px}.history-footer{font:8px var(--mono);color:#646974;border-top:1px dashed #35373d;padding-top:11px;margin-top:12px;display:flex;justify-content:space-between}.timeline{flex-shrink:0;border-top:1px solid #37393e;background:#202124;padding:17px 25px 18px 23px;min-height:130px}.timeline-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.timeline-title{display:flex;align-items:center;gap:9px}.timeline-title>.icon{height:15px;width:15px;color:var(--accent)}.timeline-title h2{font-size:11px;letter-spacing:.1px;margin:0;font-weight:600}.timeline-title .timeline-description{font-size:10px;color:#717580;margin-left:8px;font-weight:400}.timeline-meta{display:flex;align-items:center;gap:17px;font:9px var(--mono);color:#91959f}.elapsed-time{display:flex;align-items:center;gap:6px;color:#767b85}.elapsed-time .icon{height:11px;width:11px}.replay-status{display:flex;gap:6px;align-items:center;font-size:8px;letter-spacing:.7px;min-width:88px;justify-content:flex-end}.replay-status::before{content:'';width:5px;height:5px;border-radius:50%;background:#747a85}.replay-status[data-state=playing]{color:var(--accent)}.replay-status[data-state=playing]::before{background:var(--accent);animation:pulse 1.2s infinite}.replay-status[data-state=paused]{color:#e0c57c}.replay-status[data-state=paused]::before{background:#e0c57c}.replay-status[data-state=complete]{color:var(--accent)}.replay-status[data-state=complete]::before{background:var(--accent)}.timeline-body{display:grid;grid-template-columns:191px minmax(0,1fr) 142px;gap:26px;align-items:start}.playback-controls{display:flex;align-items:center;gap:7px;padding-top:1px}.replay-button{height:33px;border-radius:4px;background:#353a30;border:1px solid #5d704a;color:#c0ee95;min-width:96px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:600;padding:0 12px}.replay-button:hover:not(:disabled){background:#414c37}.replay-button .icon{height:13px;width:13px;fill:currentColor;stroke-width:1.3}.playback-controls>.icon-button{height:32px;width:29px}.playback-controls>.icon-button .icon{width:15px;height:15px}.timeline-progress-area{min-width:0;padding-top:1px}.timeline-track{height:27px;position:relative;overflow:hidden;display:flex;align-items:end;gap:3px;padding-bottom:5px;background:repeating-linear-gradient(to right,transparent 0,transparent calc(2% - 1px),#686d7623 calc(2% - 1px),#686d7623 2%);border-bottom:2px solid #3d4149}.timeline-segments{position:absolute;inset:0 0 5px;display:flex;align-items:end;gap:3px}.event-segment{flex:1;min-width:1px;background:#4c514f;max-height:19px;opacity:.6;transition:background .18s,opacity .18s}.event-segment.processed{background:var(--accent);opacity:.9}.timeline-progress-fill{position:absolute;bottom:-2px;height:2px;width:0;background:var(--accent);z-index:2;transition:width .13s linear}.timeline-playhead{position:absolute;left:0;bottom:-1px;width:2px;height:25px;background:var(--accent);box-shadow:0 0 6px #b9ef8233;z-index:3;transition:left .13s linear}.timeline-labels{display:flex;align-items:center;justify-content:space-between;margin-top:9px;gap:8px;font:8px var(--mono);color:#7f848e}.timeline-labels .current-event{font:9px Inter,Arial,sans-serif;color:#717781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.timeline-labels .event-count{white-space:nowrap}.timeline-labels .event-count b{color:#c1c6cd;font-weight:400}.timeline-labels .progress-percent{color:#a7aeb6;min-width:27px;text-align:right}.speed-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:1px}.speed-controls>.speed-label{font:8px var(--mono);color:#727780;letter-spacing:.3px}.speed-options{height:31px;display:flex;align-items:center;background:#191b1e;border:1px solid #35383e;border-radius:4px;padding:3px;gap:2px}.speed-button{width:28px;height:23px;border-radius:2px;color:#7d828c;font:9px var(--mono)}.speed-button[aria-pressed=true]{background:#383d34;color:var(--accent)}.speed-button:hover{color:#d1d6dc}.statusbar{height:28px;min-height:28px;background:#191b1d;border-top:1px solid #2d3035;display:flex;align-items:center;justify-content:space-between;padding:0 23px;font:8px var(--mono);letter-spacing:.4px;color:#666b74}.competition{display:flex;align-items:center;gap:8px}.competition>span:first-child{color:#9a9fa7;letter-spacing:.8px}.competition .slash{color:#40454c}.statusbar-right{display:flex;align-items:center;gap:17px}.local-badge{display:flex;align-items:center;gap:5px;font-size:7px;letter-spacing:.7px}.local-badge::before{content:'';height:3px;width:3px;border-radius:50%;background:#94ad7b}.shortcut-link{color:#747b85;font:8px var(--mono);padding:3px}.shortcut-link:hover{color:var(--accent)}.storage-warning{margin:0 20px 8px;padding:10px 12px;border:1px solid #7d5d38;background:#332c22;color:#dfc8a6;border-radius:4px;font-size:10px;line-height:1.6;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.storage-warning span{flex:1;min-width:120px}.storage-warning button{font-size:10px;text-decoration:underline;color:#f0d5a9}.inspector-backdrop{position:fixed;inset:0;background:#0007;z-index:35}.toast{position:fixed;bottom:175px;left:50%;transform:translate(-50%,10px);opacity:0;z-index:100;pointer-events:none;border:1px solid #50584a;border-radius:6px;background:#2b3028ed;backdrop-filter:blur(12px);color:#e1ead9;padding:12px 17px;display:flex;gap:9px;align-items:center;box-shadow:0 6px 30px #0003;max-width:calc(100vw - 30px);font-size:11px;transition:opacity .2s,transform .2s}.toast.visible{opacity:1;transform:translate(-50%,0)}.toast .icon{width:15px;height:15px;color:var(--accent)}dialog{color:var(--text);background:#202225;border:1px solid #41444a;border-radius:12px;padding:27px;width:460px;max-width:calc(100vw - 30px);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 24px 100px #0007;scrollbar-width:thin}dialog[open]{animation:dialog-enter .2s ease-out}dialog::backdrop{background:#101114b8;backdrop-filter:blur(6px)}.dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:23px}.dialog-eyebrow{font:8px var(--mono);letter-spacing:1.3px;color:var(--accent);margin-bottom:9px}.dialog-header h2{font-size:21px;letter-spacing:-.6px;font-weight:600;margin:0}.dialog-header p{margin:9px 0 0;line-height:1.7;font-size:11px;color:#9399a3}.dialog-header .icon-button{flex-shrink:0;margin:-8px -9px 0 0}.settings-row{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:17px 0;border-top:1px solid #35383d}.settings-row label,.settings-label{font-size:11px;color:#d1d5dc}.settings-row small{font-size:10px;color:#777e88;line-height:1.6;display:block;margin-top:5px;max-width:230px}input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}select{border:1px solid #454950;border-radius:4px;background:#2c2f34;color:#d9dde3;padding:8px 9px;font-size:10px;max-width:150px}.secondary-button{border:1px solid #444a50;border-radius:4px;padding:9px 12px;font-size:10px;color:#d1d6dd;display:inline-flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap}.secondary-button:hover{background:#31353b}.danger-button{color:#e9a78f;border-color:#5d4540}.settings-about{border-top:1px solid #35383d;padding-top:20px;color:#777f89;font-size:9px;line-height:1.9}.settings-about strong{color:#b5bdc6;font-weight:500}.templates-dialog{width:595px}.templates-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.template-choice{display:flex;flex-direction:column;text-align:left;border:1px solid #3d4147;border-radius:7px;overflow:hidden;background:#272a2e}.template-choice:hover{border-color:#9ebf7e;background:#2e332b}.template-preview{width:100%;padding:16px 22px;background-image:radial-gradient(#cdd2d51c .6px,transparent .6px);background-size:8px 8px}.mini-grid{display:grid;grid-template-columns:repeat(16,1fr);aspect-ratio:1;image-rendering:pixelated}.mini-pixel{aspect-ratio:1;min-width:0}.template-title{font-size:11px;color:#dce1e6;padding:12px;border-top:1px solid #3d4147;display:flex;align-items:center;justify-content:space-between;width:100%}.template-title .icon{width:12px;height:12px;color:#899480}.dialog-footnote{font-size:10px;color:#7c8590;line-height:1.7;margin:18px 0 0}.shortcuts-list{margin:0;padding:0;list-style:none}.shortcuts-list li{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #373b41;padding:12px 0;font-size:11px;color:#bcc4cd}.shortcuts-list kbd{padding:3px 6px;font-size:10px}.export-content{display:flex;gap:26px;align-items:flex-start}.export-preview{height:144px;width:144px;flex-shrink:0;border:1px solid #555a61;display:grid;grid-template-columns:repeat(16,1fr);background:conic-gradient(#45494b 25%,#393e41 0 50%,#45494b 0 75%,#393e41 0) 0 0/16px 16px}.export-fields{flex:1;min-width:0}.field-label{display:block;color:#aeb8c2;font-size:10px;margin:0 0 9px}.export-fields select{width:100%;max-width:none}.export-checkbox{display:flex;align-items:center;gap:8px;color:#aeb8c2;font-size:10px;margin-top:16px}.export-background{position:relative;height:30px;width:100%;margin-top:10px;border-radius:4px;overflow:hidden}.export-background input{position:static;height:100%;width:100%}.export-footer{display:flex;justify-content:space-between;align-items:center;margin-top:25px;gap:12px}.export-filename{color:#818b97;font:9px var(--mono);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tests-dialog{width:650px}.test-summary{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #3b4248;border-bottom:1px solid #3b4248;color:#b6d49c;font:11px var(--mono)}.test-results{margin:10px 0 0;padding:0;list-style:none}.test-result{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #30363b;font-size:10px;line-height:1.6}.test-result .test-badge{font:8px var(--mono);color:var(--accent);min-width:31px;padding-top:2px}.test-result.failed .test-badge{color:#ef9b85}.test-result strong{color:#b9c3ce;font-weight:500}.test-result small{display:block;color:#e5a58d;margin-top:5px;overflow-wrap:anywhere}.tests-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:9px;color:#7b8794}.tests-footer button{font-size:10px;color:var(--accent)}
+    .grid-row{display:contents}.pixel-grid:focus-visible{box-shadow:0 0 0 2px #191a1d,0 0 0 4px var(--accent)}dialog{margin:auto}.settings-text-input{width:144px;background:#2a2d32;border:1px solid #454950;border-radius:4px;padding:8px 9px;font-size:10px;color:#d9dde3}.local-badge[data-state=failed]{color:#e9a182}.local-badge[data-state=failed]::before{background:#e9a182}.inspector-section:first-of-type{padding-top:24px}.history-section{border-bottom:0}.timeline-progress-fill{bottom:0}
+    @keyframes canvas-enter{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes panel-enter{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}@keyframes dialog-enter{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(min-width:1550px){.studio-shell{grid-template-columns:77px minmax(0,1fr) 302px}.inspector-section{padding-left:25px;padding-right:25px}.workspace-heading{padding-left:33px;padding-right:33px}.tool-rail{padding-top:27px}.timeline{padding-left:30px;padding-right:30px}}
+    @media(max-width:1100px){.topbar{padding:0 18px;gap:20px}.brand-name{font-size:15px}.brand-subtitle{font-size:7px;letter-spacing:1.4px}.brand{gap:9px}.top-actions{gap:4px}.document-name input{width:140px}.studio-shell{grid-template-columns:61px minmax(0,1fr) 251px}.inspector-section{padding-left:18px;padding-right:18px}.palette{gap:7px}.timeline-body{grid-template-columns:183px minmax(0,1fr) 125px;gap:18px}.speed-controls{gap:6px}.workspace-heading{padding:0 23px}.history-controls{padding-right:7px;margin-right:0}.text-button{padding:0 8px}.primary-button{padding:0 12px}}
+    @media(max-width:900px){.studio-shell{grid-template-columns:61px minmax(0,1fr)}.inspector{position:fixed;right:0;top:78px;bottom:0;width:278px;z-index:40;transform:translateX(100%);transition:transform .23s;animation:none;box-shadow:-15px 0 40px #0003}.inspector-open .inspector{transform:translateX(0)}.inspector-header{height:48px;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);font-size:11px;color:#d2d5db}.inspector-toggle{display:flex}.document-name input{width:150px}.topbar{gap:16px}.timeline-description{display:none}.workspace-controls{padding-left:20px;padding-right:17px}.timeline{padding-left:20px;padding-right:20px}.timeline-body{grid-template-columns:183px minmax(0,1fr) 108px;gap:15px}.speed-label{display:none}.top-actions .settings-top{margin-left:2px}.statusbar{padding:0 20px}.statusbar-right{gap:12px}}
+    @media(max-width:650px){body{overflow:auto}.app{min-height:680px;height:100dvh}.topbar{height:64px;padding:0 13px;gap:0}.brand{gap:7px}.brand-mark{width:24px;height:28px}.brand-name{font-size:14px;letter-spacing:-.5px}.brand-subtitle{font-size:6px;letter-spacing:1.1px;margin-top:4px}.top-divider,.document{display:none}.top-actions{gap:3px}.top-actions .icon-button{width:28px;height:31px}.history-controls{gap:0;padding-right:5px;margin-right:2px}.top-actions .text-button{width:28px;padding:0}.top-actions .text-button span{display:none}.top-actions .primary-button{width:32px;height:31px;padding:0;margin:0 2px}.top-actions .primary-button span{display:none}.top-actions .primary-button .icon{width:15px;height:15px}.top-actions .settings-top{width:25px}.studio-shell{grid-template-columns:51px minmax(0,1fr)}.tool-rail{padding-top:18px;gap:9px}.rail-label{font-size:7px;letter-spacing:.8px;margin-bottom:4px}.tool-button{width:35px;height:36px}.tool-button .icon{width:18px;height:18px}.tool-key{font-size:6px}.rail-bottom{gap:7px}.active-color-button{width:27px;height:27px}.workspace-heading{height:49px;padding:0 16px}.workspace-tab{font-size:10px;gap:6px}.workspace-tab .tab-number{display:none}.template-link{font-size:9px;gap:5px}.template-link .template-start{display:none}.canvas-assembly{padding:27px 26px 15px}.canvas-caption{font-size:8px;margin-top:12px;gap:7px}.canvas-hint{font-size:9px;margin-top:20px;gap:5px}.canvas-hint .icon{width:11px;height:11px}.ruler-horizontal{font-size:7px;top:-20px}.ruler-vertical{font-size:7px;left:-22px}.workspace-controls{height:47px;padding:0 10px}.active-tool-info{font-size:9px;gap:5px}.active-tool-info kbd{display:none}.active-tool-info .icon{width:12px;height:12px}.view-controls{gap:0}.view-controls .icon-button{width:24px}.zoom-value{font-size:9px;min-width:37px;padding:0 3px}.control-divider{margin:0 4px}.grid-button{padding:0 5px;font-size:9px;gap:4px}.grid-button .grid-text{display:none}.inspector-toggle{margin-left:5px!important}.inspector{top:64px;width:276px}.timeline{padding:14px 16px 15px;min-height:159px}.timeline-header{margin-bottom:14px}.timeline-title h2{font-size:10px}.timeline-title{gap:7px}.timeline-meta{font-size:8px;gap:12px}.replay-status{font-size:7px;min-width:75px}.timeline-body{grid-template-columns:1fr auto;gap:12px 8px}.playback-controls{grid-column:1;grid-row:1;gap:6px;padding:0}.replay-button{height:29px;font-size:10px;min-width:86px;padding:0 10px}.playback-controls>.icon-button{height:29px;width:27px}.speed-controls{grid-column:2;grid-row:1;padding:0}.speed-options{height:29px}.speed-button{height:21px;width:25px;font-size:8px}.timeline-progress-area{grid-column:1 / -1;grid-row:2;padding:0}.timeline-track{height:20px}.timeline-playhead{height:20px}.timeline-labels{font-size:7px;margin-top:7px}.timeline-labels .current-event{font-size:8px}.statusbar{padding:0 13px;height:26px;min-height:26px;font-size:7px}.competition{gap:5px}.competition>span:first-child{letter-spacing:.3px}.statusbar-right{gap:9px}.local-badge{font-size:6px;letter-spacing:.2px}.shortcut-link{font-size:7px}.status-version{display:none}.toast{bottom:205px;font-size:10px;padding:10px 12px}.storage-warning{margin:0 10px 5px;padding:7px 9px;font-size:9px}.templates-grid{grid-template-columns:repeat(2,1fr)}dialog{padding:23px;max-height:calc(100dvh - 30px)}.dialog-header h2{font-size:19px}.export-content{gap:17px}.export-preview{width:116px;height:116px}.export-footer{align-items:flex-end}.export-footer .primary-button{font-size:10px;padding:0 10px}.export-filename{max-width:130px;font-size:8px}.settings-row{gap:12px}.settings-row small{font-size:9px}.secondary-button{font-size:9px;padding:8px 9px}.settings-row select{max-width:120px;font-size:9px}}
+    @media(min-width:651px) and (max-width:780px){.top-divider,.document{display:none}}
+    @media(max-height:780px) and (min-width:901px){.inspector-section{padding-top:18px;padding-bottom:18px}.palette{gap:7px}.color-label{margin-top:16px}.artwork-section .section-heading{margin-bottom:11px}.stat-row{margin-top:10px}.history-section{min-height:157px}.history-empty{padding:0}.history-row{min-height:33px}.history-row-main{line-height:1.5}.canvas-hint{margin-top:18px}.timeline{min-height:121px;padding-top:15px;padding-bottom:15px}.timeline-header{margin-bottom:13px}.topbar{height:72px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="m14 4 6 6M9 15l10-10a2.1 2.1 0 0 1 3 3L12 18M9 15c-2-1-4 .2-4 2.5 0 1.5-1 2.5-3 3.5 5 1 10 0 10-3Z"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m4 12 9-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H7l-3-3a4 4 0 0 1 0-6ZM9 7l10 10M11 21h11"/></symbol>
+    <symbol id="i-fill" viewBox="0 0 24 24"><path d="m4 10 7-7 9 9-8 8a2 2 0 0 1-3 0l-5-5a3.5 3.5 0 0 1 0-5ZM4 12h16M8 2l6 6M21 17s-2 2.2-2 3a2 2 0 0 0 4 0c0-.8-2-3-2-3Z"/></symbol>
+    <symbol id="i-picker" viewBox="0 0 24 24"><path d="m14 4 6 6M8 18l-5 3 2-5L16 5a2.8 2.8 0 0 1 4 4L9 20M5 16l3 3M13 3l8 8"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M4 11h11a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6M20 11H9a6 6 0 0 0-6 6v2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 15v6h16v-6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="m10 3-.5 2-2 .9-2-.5-2 3.4 1.5 1.5v2.4L3.5 14l2 3.5 2-.5 2 .9.5 2.1h4l.5-2.1 2-.9 2 .5 2-3.5-1.5-1.3v-2.4L21 8.8l-2-3.4-2 .5-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+    <symbol id="i-template" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7v7h-7z"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 15h10"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7ZM14 2v6h5M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m15 4 5 5M3 21l2-7L17 2l5 5L10 19Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/><rect x="8" y="8" width="8" height="8" rx=".5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l3 2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 13 8-13 8Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM15 5h3v14h-3z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v7M5 9h14"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.3h2A3 3 0 0 0 21 11a9 9 0 0 0-9-8Z"/><path d="M7 12h.01M9 7h.01M14 6h.01M18 10h.01" stroke-width="3"/></symbol>
+  </svg>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand" aria-label="PixelReplay, version 2026.1">
+        <svg class="brand-mark" viewBox="0 0 28 32" aria-hidden="true"><path fill="currentColor" d="M0 0h20v4h4v4h4v12h-4v4H8v8H0V0Zm8 8v8h12V8H8Z"/><path fill="#191a1d" d="M12 8h4v4h-4z"/></svg>
+        <div><div class="brand-name">PIXEL<span>REPLAY</span></div><div class="brand-subtitle">A LITTLE CANVAS. BIG IDEAS.</div></div>
+      </div>
+      <div class="top-divider"></div>
+      <div class="document">
+        <svg class="icon document-icon"><use href="#i-file"/></svg>
+        <div><div class="document-name"><input id="artwork-name" aria-label="Artwork name" value="Untitled artwork" maxlength="64" spellcheck="false"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></div><div class="save-status" id="save-status" data-state="saving" role="status"><span class="save-dot"></span><span id="save-label">Preparing workspace</span></div></div>
+      </div>
+      <div class="top-actions">
+        <div class="history-controls"><button class="icon-button" id="undo-button" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo" disabled><svg class="icon"><use href="#i-undo"/></svg></button><button class="icon-button" id="redo-button" title="Redo (Ctrl+Y / Cmd+Shift+Z)" aria-label="Redo" disabled><svg class="icon"><use href="#i-redo"/></svg></button></div>
+        <button class="text-button" id="clear-button" title="Clear board, undoable" aria-label="Clear board"><svg class="icon small"><use href="#i-trash"/></svg><span>Clear board</span></button>
+        <button class="primary-button" id="export-button" title="Export artwork as PNG" aria-label="Export PNG"><svg class="icon"><use href="#i-export"/></svg><span>Export PNG</span></button>
+        <button class="icon-button settings-top" id="settings-button" title="Workspace settings" aria-label="Settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+      </div>
+    </header>
+    <div class="studio-shell">
+      <nav class="tool-rail" aria-label="Drawing tools">
+        <span class="rail-label">TOOLS</span>
+        <button class="tool-button" data-tool="brush" aria-label="Paint brush" aria-pressed="true" title="Paint brush (B)"><svg class="icon"><use href="#i-brush"/></svg><span class="tool-key">B</span></button>
+        <button class="tool-button" data-tool="eraser" aria-label="Eraser" aria-pressed="false" title="Eraser (E)"><svg class="icon"><use href="#i-eraser"/></svg><span class="tool-key">E</span></button>
+        <button class="tool-button" data-tool="fill" aria-label="Fill bucket" aria-pressed="false" title="Fill bucket (G)"><svg class="icon"><use href="#i-fill"/></svg><span class="tool-key">G</span></button>
+        <button class="tool-button" data-tool="picker" aria-label="Color eyedropper" aria-pressed="false" title="Color eyedropper (I)"><svg class="icon"><use href="#i-picker"/></svg><span class="tool-key">I</span></button>
+        <div class="rail-divider"></div>
+        <button class="active-color-button" id="active-color-button" title="Choose a color" aria-label="Choose active color"></button>
+        <div class="rail-bottom"><button class="icon-button" data-open-templates title="Starter templates" aria-label="Open artwork templates"><svg class="icon"><use href="#i-template"/></svg></button><button class="icon-button" data-open-shortcuts title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="icon"><use href="#i-keyboard"/></svg></button></div>
+      </nav>
+      <main class="workspace" aria-label="Pixel art workspace">
+        <div class="workspace-heading"><div class="workspace-tab"><svg class="icon"><use href="#i-grid"/></svg>Canvas <span class="tab-number">/ 01</span></div><button class="template-link" data-open-templates><span class="template-start">Start from a </span><span>template</span><svg class="icon"><use href="#i-arrow"/></svg></button></div>
+        <div class="storage-warning" id="storage-warning" hidden role="alert"><span id="storage-warning-text"></span><button id="storage-warning-action">Retry save</button><button id="download-recovery" hidden>Download recovery</button></div>
+        <div class="canvas-stage" id="canvas-stage">
+          <div class="canvas-assembly">
+            <div class="canvas-frame"><div class="ruler-horizontal" id="ruler-x" aria-hidden="true"></div><div class="ruler-vertical" id="ruler-y" aria-hidden="true"></div><div id="pixel-grid" class="pixel-grid" role="grid" tabindex="0" aria-label="16 by 16 pixel art canvas. Use arrow keys to navigate and Space to paint." aria-rowcount="16" aria-colcount="16" aria-activedescendant="pixel-0"></div></div>
+            <div class="canvas-caption"><span class="caption-size">16 x 16 pixels</span><span id="canvas-color-mode">RGB / TRANSPARENT</span></div>
+            <p class="canvas-hint" id="canvas-hint"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg><span>Click to paint. Drag to create.</span></p>
+          </div>
+        </div>
+        <div class="workspace-controls"><div class="active-tool-info"><svg class="icon"><use id="active-tool-icon" href="#i-brush"/></svg><span id="active-tool-label">Paint brush</span><kbd id="active-tool-key">B</kbd></div><div class="view-controls"><button class="icon-button" id="zoom-out" title="Zoom out (-)" aria-label="Zoom out"><svg class="icon"><use href="#i-minus"/></svg></button><button class="zoom-value" id="zoom-reset" title="Reset to fit-relative 100%">100%</button><button class="icon-button" id="zoom-in" title="Zoom in (+)" aria-label="Zoom in"><svg class="icon"><use href="#i-plus"/></svg></button><button class="icon-button" id="fit-button" title="Fit canvas (0)" aria-label="Fit canvas to workspace"><svg class="icon"><use href="#i-fit"/></svg></button><span class="control-divider"></span><button class="grid-button" id="grid-toggle" aria-pressed="true" title="Toggle pixel grid"><svg class="icon"><use href="#i-grid"/></svg><span class="grid-text">Grid</span></button><button class="icon-button inspector-toggle" id="inspector-toggle" aria-controls="inspector" aria-expanded="false" title="Colors and artwork" aria-label="Open color inspector"><svg class="icon"><use href="#i-palette"/></svg></button></div></div>
+      </main>
+      <aside class="inspector" id="inspector" aria-label="Colors and artwork inspector">
+        <div class="inspector-header"><span>Colors & artwork</span><button class="icon-button" id="inspector-close" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <section class="inspector-section"><div class="section-heading"><h2>Color palette</h2><span class="section-note">THE ESSENTIALS</span></div><div class="palette" id="palette" role="toolbar" aria-label="Color palette"></div><div class="custom-palette" id="custom-palette" role="toolbar" aria-label="Saved custom colors" hidden></div><div class="color-label"><span>Custom color</span><span>HEX</span></div><div class="color-input-row"><div class="native-color-wrap"><input id="custom-color" type="color" value="#b9ef82" aria-label="Custom brush color"></div><input class="hex-input" id="hex-color" aria-label="Hexadecimal brush color" maxlength="7" value="#B9EF82" spellcheck="false"><button class="icon-button" id="add-color" title="Save current color to palette" aria-label="Save current color to palette"><svg class="icon"><use href="#i-plus"/></svg></button></div><div class="rgb-values"><span>R <b id="color-r">185</b></span><span>G <b id="color-g">239</b></span><span>B <b id="color-b">130</b></span><span>100%</span></div></section>
+        <section class="inspector-section artwork-section"><div class="section-heading"><h2>Artwork</h2><span class="dimension-label">16 x 16</span></div><div class="stat-row"><span>Painted pixels</span><span class="stat-value"><span id="painted-stat">0</span><small>/ 256</small></span></div><div class="coverage-track"><div class="coverage-fill" id="coverage-fill"></div></div><div class="stat-row"><span>Colors used</span><span class="stat-value" id="colors-stat">0</span></div><div class="stat-row"><span>Most used</span><span class="stat-value"><i class="most-used-swatch" id="most-used-swatch"></i><span id="most-used-stat">--</span></span></div><div class="stat-row"><span>Strokes made</span><span class="stat-value" id="strokes-stat">0</span></div></section>
+        <section class="inspector-section history-section"><div class="section-heading"><h2>Recent actions</h2><span class="section-note" id="actions-count">0 EVENTS</span></div><div class="history-empty" id="history-empty"><svg class="icon"><use href="#i-history"/></svg><p>Your process, recorded.</p><small>Every little mark is part of the story.<br>Make your first one.</small></div><ol class="history-list" id="history-list"></ol><div class="history-footer"><span id="undo-count">0 UNDO</span><span id="redo-count">0 REDO</span></div></section>
+      </aside>
+    </div>
+    <section class="timeline" aria-label="Time-lapse replay">
+      <div class="timeline-header"><div class="timeline-title"><svg class="icon"><use href="#i-history"/></svg><h2>Time-lapse replay</h2><span class="timeline-description">Every pixel has a story. Watch yours unfold.</span></div><div class="timeline-meta"><span class="elapsed-time"><svg class="icon"><use href="#i-clock"/></svg><span id="elapsed-time">00:00.0</span></span><span class="replay-status" id="replay-status" data-state="idle" role="status" aria-live="polite">READY TO REPLAY</span></div></div>
+      <div class="timeline-body"><div class="playback-controls"><button class="replay-button" id="play-button" title="Replay artwork" disabled><svg class="icon"><use id="play-icon" href="#i-play"/></svg><span id="play-label">Replay</span></button><button class="icon-button" id="restart-button" title="Restart replay from blank" aria-label="Restart replay" disabled><svg class="icon"><use href="#i-restart"/></svg></button><button class="icon-button" id="stop-button" title="Stop replay and restore artwork" aria-label="Stop replay" disabled><svg class="icon"><use href="#i-stop"/></svg></button></div><div class="timeline-progress-area"><div class="timeline-track" id="timeline-track" role="progressbar" aria-label="Replay progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="timeline-segments" id="timeline-segments"></div><div class="timeline-progress-fill" id="timeline-progress-fill"></div><div class="timeline-playhead" id="timeline-playhead" hidden></div></div><div class="timeline-labels"><span class="event-count"><b id="event-index">0</b> / <span id="event-total">0</span> events</span><span class="current-event" id="current-event">Make a mark. We'll remember it.</span><span class="progress-percent" id="progress-percent">0%</span></div></div><div class="speed-controls"><span class="speed-label">SPEED</span><div class="speed-options" role="group" aria-label="Playback speed"><button class="speed-button" data-speed="1" aria-pressed="true" title="Normal playback speed">1x</button><button class="speed-button" data-speed="2" aria-pressed="false" title="Double playback speed">2x</button><button class="speed-button" data-speed="4" aria-pressed="false" title="Quadruple playback speed">4x</button></div></div></div>
+    </section>
+    <footer class="statusbar"><div class="competition"><span>SCRIPT WARS.OS</span><span class="slash">/</span><span>2026</span><span class="slash">/</span><span>CHALLENGE 02</span></div><div class="statusbar-right"><button class="shortcut-link" data-open-shortcuts title="View keyboard shortcuts">? <span class="shortcut-word">Shortcuts</span></button><span class="local-badge" id="local-badge" role="status" aria-live="polite">LOCAL-FIRST</span><span class="status-version">v2026.1</span></div></footer>
+  </div>
+  <button id="inspector-backdrop" class="inspector-backdrop" aria-label="Close color inspector" hidden></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span id="toast-text"></span></div>
+  <dialog id="templates-dialog" class="templates-dialog" aria-labelledby="templates-title"><div class="dialog-header"><div><div class="dialog-eyebrow">A SMALL SPARK</div><h2 id="templates-title">Skip the blank canvas.</h2><p>A starting point, not a finish line. Make it your own.</p></div><button class="icon-button" data-close-dialog aria-label="Close templates"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="templates-grid" id="templates-grid"></div><p class="dialog-footnote">Loading a template is one undoable action. Your whole process stays in the replay.</p></dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-header"><div><div class="dialog-eyebrow">MAKE YOURSELF AT HOME</div><h2 id="settings-title">Workspace settings</h2><p>Small adjustments for your creative flow.</p></div><button class="icon-button" data-close-dialog aria-label="Close settings"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="settings-row"><div><label for="settings-artwork-name">Artwork name</label><small>Give your little creation a name.</small></div><input class="settings-text-input" id="settings-artwork-name" aria-label="Artwork name in settings" value="Untitled artwork" maxlength="64" spellcheck="false"></div>
+    <div class="settings-row"><div><label for="settings-grid">Pixel grid</label><small>A little structure for every little square.</small></div><input id="settings-grid" type="checkbox" checked></div>
+    <div class="settings-row"><div><label for="canvas-background">Canvas background</label><small>Unpainted pixels stay transparent on export.</small></div><select id="canvas-background"><option value="paper">Warm white</option><option value="dark">Graphite</option><option value="checker">Checkerboard</option></select></div>
+    <div class="settings-row"><div><span class="settings-label">Local workspace</span><small id="storage-info">Saved in this browser. Nothing leaves your device.</small></div><button class="secondary-button" id="retry-save">Save now</button></div>
+    <div class="settings-row"><div><span class="settings-label">Recovery</span><small>Replace the local save with your current artwork. The open canvas is not erased.</small></div><button class="secondary-button danger-button" id="reset-storage">Reset local save</button></div>
+    <div class="settings-row"><div><span class="settings-label">Under the hood</span><small id="diagnostics-info">Native application-logic diagnostics.</small></div><button class="secondary-button" id="run-tests">Run tests</button></div>
+    <div class="settings-about"><strong>PIXELREPLAY 2026.1</strong><br>A Pixel Art Studio with Time-Lapse Reconstruction<br>Vanilla JavaScript. 256 real DOM pixels. Zero accounts.</div>
+  </dialog>
+  <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-title"><div class="dialog-header"><div><div class="dialog-eyebrow">LESS CLICKING, MORE CREATING</div><h2 id="shortcuts-title">Your handy shortcuts.</h2><p>Tools at your fingertips. History always one step away.</p></div><button class="icon-button" data-close-dialog aria-label="Close keyboard shortcuts"><svg class="icon"><use href="#i-close"/></svg></button></div><ul class="shortcuts-list"><li><span>Paint brush / Eraser</span><span><kbd>B</kbd> <kbd>E</kbd></span></li><li><span>Fill bucket / Color picker</span><span><kbd>G</kbd> <kbd>I</kbd></span></li><li><span>Undo</span><kbd>Ctrl / Cmd + Z</kbd></li><li><span>Redo</span><kbd>Ctrl + Y / Cmd + Shift + Z</kbd></li><li><span>Zoom out / Zoom in</span><span><kbd>-</kbd> <kbd>+</kbd></span></li><li><span>Fit board</span><kbd>0</kbd></li><li><span>Play / Pause / Resume</span><kbd>Space</kbd></li><li><span>Navigate / Paint focused pixel</span><span><kbd>Arrows</kbd> <kbd>Enter</kbd></span></li><li><span>Open shortcuts</span><kbd>?</kbd></li></ul><p class="dialog-footnote">On the focused canvas, Space paints the selected pixel. Shortcuts never interrupt text entry.</p></dialog>
+  <dialog id="export-dialog" aria-labelledby="export-title"><div class="dialog-header"><div><div class="dialog-eyebrow">TAKE YOUR PIXELS WITH YOU</div><h2 id="export-title">Made pixel-perfect.</h2><p>Sharp edges. Original colors. Ready for the world.</p></div><button class="icon-button" data-close-dialog aria-label="Close export"><svg class="icon"><use href="#i-close"/></svg></button></div><form id="export-form"><div class="export-content"><div id="export-preview" class="export-preview" aria-label="Artwork export preview"></div><div class="export-fields"><label class="field-label" for="export-size">Image size</label><select id="export-size"><option value="16">16 x 16 px (original)</option><option value="256">256 x 256 px</option><option value="512" selected>512 x 512 px</option><option value="1024">1024 x 1024 px</option></select><label class="export-checkbox"><input id="export-transparent" type="checkbox" checked>Transparent background</label><div class="export-background" id="export-background-wrap" hidden><input type="color" id="export-background" value="#efefe7" aria-label="Solid export background color"></div></div></div><div class="export-footer"><span class="export-filename" id="export-filename">untitled-artwork.png</span><button class="primary-button" id="download-png" type="submit"><svg class="icon"><use href="#i-export"/></svg>Download PNG</button></div></form></dialog>
+  <dialog id="tests-dialog" class="tests-dialog" aria-labelledby="tests-title"><div class="dialog-header"><div><div class="dialog-eyebrow">TRUST THE PROCESS. TEST THE ENGINE.</div><h2 id="tests-title">Studio diagnostics</h2><p>Real application logic. Isolated boards. A deterministic test clock.</p></div><button class="icon-button" data-close-dialog aria-label="Close diagnostics"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="test-summary"><span id="test-summary">Not run yet</span><span id="test-duration"></span></div><ol class="test-results" id="test-results"></ol><div class="tests-footer"><span>Your artwork is never changed by these tests.</span><button id="rerun-tests">Run again</button></div></dialog>
+  <script>
+  (() => {
+    'use strict';
+
+    const SIZE = 16;
+    const TOTAL_CELLS = SIZE * SIZE;
+    const STORAGE_KEY = 'pixelreplay.workspace.v1';
+    const TOOLS = { brush: ['Paint brush', 'B', 'brush'], eraser: ['Eraser', 'E', 'eraser'], fill: ['Fill bucket', 'G', 'fill'], picker: ['Color picker', 'I', 'picker'] };
+    const TRANSACTION_TYPES = new Set(['paint', 'erase', 'fill', 'clear', 'template']);
+    const EVENT_TYPES = new Set([...TRANSACTION_TYPES, 'undo', 'redo']);
+    const PALETTE = [
+      ['#202227','Ink'],['#626873','Slate'],['#adb0b8','Silver'],['#f5f4ec','Chalk'],['#b9ef82','Matcha'],['#78ce92','Mint'],
+      ['#409969','Fern'],['#286e59','Forest'],['#4abfa7','Lagoon'],['#78c7de','Sky'],['#638de0','Cornflower'],['#4d59ad','Indigo'],
+      ['#8c70cf','Iris'],['#b69ae5','Lavender'],['#d894c9','Orchid'],['#eea0b8','Blush'],['#de6779','Watermelon'],['#ee856a','Coral'],
+      ['#f0ae70','Apricot'],['#f2d77b','Butter'],['#ded0ad','Sand'],['#ab8868','Caramel'],['#825d4f','Clay'],['#513e3e','Cocoa']
+    ];
+    let idCounter = 0;
+    const sessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`;
+    const uid = prefix => `${prefix}-${sessionId}-${(++idCounter).toString(36)}`;
+    const blankBoard = () => Array(TOTAL_CELLS).fill(null);
+    const isColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+    const isPixelValue = value => value === null || isColor(value);
+    const sameBoard = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && Array.from(a).every((value, index) => value === b[index]);
+    const cloneChanges = changes => changes.map(({ index, before, after }) => ({ index, before, after }));
+    const validIndex = index => Number.isInteger(index) && index >= 0 && index < TOTAL_CELLS;
+
+    class StudioEngine {
+      constructor(options = {}) {
+        this.boardState = blankBoard();
+        this.undoStack = [];
+        this.redoStack = [];
+        this.eventLog = [];
+        this.activeStroke = null;
+        this.selectedColor = '#b9ef82';
+        this.selectedTool = 'brush';
+        this.customColors = [];
+        this.gridVisible = true;
+        this.zoom = 1;
+        this.artworkName = 'Untitled artwork';
+        this.canvasBackground = 'paper';
+        this.exportTransparent = true;
+        this.updatedAt = null;
+        this.onCell = options.onCell || (() => {});
+        this.onChange = options.onChange || (() => {});
+        this.onError = options.onError || (() => {});
+        this.onReplayEvent = options.onReplayEvent || (() => {});
+        this.schedule = options.schedule || ((callback, delay) => window.setTimeout(callback, delay));
+        this.unschedule = options.unschedule || (timer => window.clearTimeout(timer));
+        this.now = options.now || (() => performance.now());
+        this.eventDelay = options.eventDelay || 260;
+        this.replay = { status: 'idle', index: 0, speed: 1, generation: 0, timer: null, originalBoard: null, events: [], elapsed: 0, startedAt: null };
+      }
+
+      isReplaying() { return this.replay.status === 'playing' || this.replay.status === 'paused'; }
+
+      updateCell(index, color) {
+        if (!validIndex(index) || !isPixelValue(color)) throw new Error('Invalid pixel mutation.');
+        if (this.boardState[index] === color) return false;
+        this.boardState[index] = color;
+        this.onCell(index, color);
+        return true;
+      }
+
+      startStroke(index, color = this.selectedColor, tool = this.selectedTool) {
+        if (this.isReplaying() || !validIndex(index) || !['brush', 'eraser'].includes(tool) || !isColor(color)) return false;
+        this.finalizeStroke();
+        this.activeStroke = { id: uid('stroke'), type: tool === 'eraser' ? 'erase' : 'paint', color: tool === 'eraser' ? null : color, timestamp: Date.now(), changes: new Map(), visited: new Set() };
+        this.applyPaint(index);
+        return true;
+      }
+
+      applyPaint(index) {
+        const stroke = this.activeStroke;
+        if (!stroke || !validIndex(index) || stroke.visited.has(index)) return false;
+        stroke.visited.add(index);
+        const before = this.boardState[index];
+        const after = stroke.color;
+        if (before === after) return false;
+        stroke.changes.set(index, { index, before, after });
+        return this.updateCell(index, after);
+      }
+
+      finalizeStroke() {
+        if (!this.activeStroke) return null;
+        const stroke = this.activeStroke;
+        this.activeStroke = null;
+        const changes = [...stroke.changes.values()].filter(change => change.before !== change.after);
+        if (!changes.length) return null;
+        return this.recordTransaction({ id: stroke.id, type: stroke.type, changes, timestamp: stroke.timestamp });
+      }
+
+      cancelStroke() {
+        if (!this.activeStroke) return;
+        const changes = [...this.activeStroke.changes.values()];
+        this.activeStroke = null;
+        changes.forEach(change => this.updateCell(change.index, change.before));
+        this.onChange('preview');
+      }
+
+      applyTransaction(transaction) {
+        transaction.changes.forEach(change => this.updateCell(change.index, change.after));
+      }
+
+      reverseTransaction(transaction) {
+        return transaction.changes.map(change => ({ index: change.index, before: this.boardState[change.index], after: change.before })).filter(change => change.before !== change.after);
+      }
+
+      appendEvent(type, changes, transactionId) {
+        if (!changes.length) return null;
+        const event = { id: uid('event'), type, changes: cloneChanges(changes), timestamp: Date.now(), transactionId };
+        this.eventLog.push(event);
+        return event;
+      }
+
+      resetReplayPosition() {
+        this.replay.status = 'idle';
+        this.replay.index = 0;
+        this.replay.elapsed = 0;
+      }
+
+      recordTransaction(transaction) {
+        const changes = transaction.changes.filter(change => change.before !== change.after);
+        if (!changes.length) return null;
+        const committed = { ...transaction, changes: cloneChanges(changes) };
+        this.undoStack.push(committed);
+        this.redoStack.length = 0;
+        this.appendEvent(committed.type, committed.changes, committed.id);
+        this.resetReplayPosition();
+        this.onChange('edit');
+        return committed;
+      }
+
+      undo() {
+        if (this.isReplaying()) return false;
+        this.finalizeStroke();
+        const transaction = this.undoStack.pop();
+        if (!transaction) return false;
+        const changes = this.reverseTransaction(transaction);
+        this.applyTransaction({ changes });
+        this.redoStack.push(transaction);
+        this.appendEvent('undo', changes, transaction.id);
+        this.resetReplayPosition();
+        this.onChange('edit');
+        return true;
+      }
+
+      redo() {
+        if (this.isReplaying()) return false;
+        this.finalizeStroke();
+        const transaction = this.redoStack.pop();
+        if (!transaction) return false;
+        const changes = transaction.changes.map(change => ({ index: change.index, before: this.boardState[change.index], after: change.after })).filter(change => change.before !== change.after);
+        this.applyTransaction({ changes });
+        this.undoStack.push(transaction);
+        this.appendEvent('redo', changes, transaction.id);
+        this.resetReplayPosition();
+        this.onChange('edit');
+        return true;
+      }
+
+      applyBoard(nextBoard, type) {
+        if (this.isReplaying()) return null;
+        this.finalizeStroke();
+        if (!Array.isArray(nextBoard) || nextBoard.length !== TOTAL_CELLS || !Array.from(nextBoard).every(isPixelValue)) throw new Error('Invalid artwork.');
+        const changes = nextBoard.map((after, index) => ({ index, before: this.boardState[index], after })).filter(change => change.before !== change.after);
+        if (!changes.length) return null;
+        this.applyTransaction({ changes });
+        return this.recordTransaction({ id: uid(type), type, changes, timestamp: Date.now() });
+      }
+
+      clearBoard() {
+        this.finalizeStroke();
+        // Restore the committed artwork before recording a clear, never the partial replay frame.
+        if (this.isReplaying()) this.cancelPlayback({ restore: true, notify: false });
+        const transaction = this.applyBoard(blankBoard(), 'clear');
+        if (!transaction) this.onChange('replay');
+        return transaction;
+      }
+
+      floodFill(index, color = this.selectedColor) {
+        if (this.isReplaying() || !validIndex(index) || !isColor(color)) return null;
+        this.finalizeStroke();
+        const target = this.boardState[index];
+        if (target === color) return null;
+        const pending = [index];
+        const visited = new Uint8Array(TOTAL_CELLS);
+        const changes = [];
+        while (pending.length) {
+          const current = pending.pop();
+          if (visited[current]) continue;
+          visited[current] = 1;
+          if (this.boardState[current] !== target) continue;
+          changes.push({ index: current, before: target, after: color });
+          this.updateCell(current, color);
+          const x = current % SIZE;
+          const y = Math.floor(current / SIZE);
+          if (x > 0) pending.push(current - 1);
+          if (x < SIZE - 1) pending.push(current + 1);
+          if (y > 0) pending.push(current - SIZE);
+          if (y < SIZE - 1) pending.push(current + SIZE);
+        }
+        return this.recordTransaction({ id: uid('fill'), type: 'fill', changes, timestamp: Date.now() });
+      }
+
+      loadTemplate(template) { return this.applyBoard(template.board, 'template'); }
+
+      accruePlaybackTime() {
+        const replay = this.replay;
+        if (replay.startedAt !== null) replay.elapsed += Math.max(0, this.now() - replay.startedAt);
+        replay.startedAt = null;
+      }
+
+      elapsedPlaybackTime() { return this.replay.elapsed + (this.replay.startedAt === null ? 0 : Math.max(0, this.now() - this.replay.startedAt)); }
+
+      cancelPlayback({ restore = true, notify = true } = {}) {
+        const replay = this.replay;
+        replay.generation++;
+        if (replay.timer !== null) this.unschedule(replay.timer);
+        replay.timer = null;
+        this.accruePlaybackTime();
+        if (restore && replay.originalBoard) replay.originalBoard.forEach((color, index) => this.updateCell(index, color));
+        replay.originalBoard = null;
+        replay.events = [];
+        this.resetReplayPosition();
+        if (notify) this.onChange('replay');
+      }
+
+      replayFromStart() {
+        this.finalizeStroke();
+        if (!this.eventLog.length) return false;
+        this.cancelPlayback({ restore: true, notify: false });
+        const replay = this.replay;
+        replay.originalBoard = this.boardState.slice();
+        replay.events = this.eventLog.slice();
+        replay.index = 0;
+        replay.status = 'playing';
+        replay.startedAt = this.now();
+        this.boardState.forEach((color, index) => { if (color !== null) this.updateCell(index, null); });
+        this.onChange('replay');
+        this.scheduleNextEvent();
+        return true;
+      }
+
+      scheduleNextEvent() {
+        const replay = this.replay;
+        if (replay.status !== 'playing' || replay.timer !== null) return;
+        const generation = replay.generation;
+        replay.timer = this.schedule(() => this.playNextEvent(generation), this.eventDelay / replay.speed);
+      }
+
+      playNextEvent(generation = this.replay.generation) {
+        const replay = this.replay;
+        if (generation !== replay.generation || replay.status !== 'playing') return;
+        replay.timer = null;
+        try {
+          const event = replay.events[replay.index];
+          if (!event) throw new Error('Replay encountered a missing event.');
+          if (event.changes.some(change => this.boardState[change.index] !== change.before)) throw new Error('Replay event integrity failed. Your committed artwork has been restored.');
+          this.applyTransaction(event);
+          replay.index++;
+          this.onReplayEvent(event, replay.index);
+          if (replay.index === replay.events.length) {
+            if (!sameBoard(this.boardState, replay.originalBoard)) throw new Error('Replay integrity check failed. Your saved artwork has been restored.');
+            this.accruePlaybackTime();
+            replay.originalBoard = null;
+            replay.events = [];
+            replay.status = 'complete';
+          }
+          this.onChange('replay');
+          if (replay.status === 'playing') this.scheduleNextEvent();
+        } catch (error) {
+          this.cancelPlayback({ restore: true });
+          this.onError(error.message);
+        }
+      }
+
+      pauseReplay() {
+        const replay = this.replay;
+        if (replay.status !== 'playing') return false;
+        replay.generation++;
+        if (replay.timer !== null) this.unschedule(replay.timer);
+        replay.timer = null;
+        this.accruePlaybackTime();
+        replay.status = 'paused';
+        this.onChange('replay');
+        return true;
+      }
+
+      resumeReplay() {
+        if (this.replay.status !== 'paused') return false;
+        this.replay.status = 'playing';
+        this.replay.startedAt = this.now();
+        this.onChange('replay');
+        this.scheduleNextEvent();
+        return true;
+      }
+
+      stopReplay() { this.cancelPlayback({ restore: true }); }
+      restartReplay() { return this.replayFromStart(); }
+
+      changePlaybackSpeed(speed) {
+        if (![1, 2, 4].includes(speed)) return false;
+        this.replay.speed = speed;
+        // Leave the already scheduled event alone. Only subsequent delays use the new speed.
+        this.onChange('preference');
+        return true;
+      }
+
+      committedBoard() {
+        if (this.replay.originalBoard) return this.replay.originalBoard.slice();
+        const board = this.boardState.slice();
+        if (this.activeStroke) this.activeStroke.changes.forEach(change => { board[change.index] = change.before; });
+        return board;
+      }
+
+      snapshot() {
+        return { version: 1, board: this.committedBoard(), undoStack: this.undoStack, redoStack: this.redoStack, eventLog: this.eventLog, selectedColor: this.selectedColor, selectedTool: this.selectedTool, customColors: this.customColors, gridVisible: this.gridVisible, zoom: this.zoom, artworkName: this.artworkName, canvasBackground: this.canvasBackground, exportTransparent: this.exportTransparent, playbackSpeed: this.replay.speed, updatedAt: new Date().toISOString() };
+      }
+
+      hydrate(state) {
+        this.boardState = state.board.slice();
+        this.undoStack = state.undoStack;
+        this.redoStack = state.redoStack;
+        this.eventLog = state.eventLog;
+        ['selectedColor','selectedTool','customColors','gridVisible','zoom','artworkName','canvasBackground','exportTransparent','updatedAt'].forEach(key => { this[key] = state[key]; });
+        this.replay.speed = state.playbackSpeed;
+      }
+    }
+
+    function validateState(raw) {
+      const fail = message => { throw new Error(message); };
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('The saved workspace is not an object.');
+      if (raw.version !== 1) fail('This workspace uses an unsupported save version.');
+      if (!Array.isArray(raw.board) || raw.board.length !== TOTAL_CELLS || !Array.from(raw.board).every(isPixelValue)) fail('The saved pixel board is invalid.');
+      const normalize = value => value === null ? null : value.toLowerCase();
+      const board = raw.board.map(normalize);
+      function validateOperations(operations, types, label) {
+        if (!Array.isArray(operations)) fail(`Invalid ${label}.`);
+        const ids = new Set();
+        return Array.from(operations).map(operation => {
+          if (!operation || typeof operation.id !== 'string' || !operation.id.length || operation.id.length > 120 || ids.has(operation.id) || !types.has(operation.type) || !Number.isFinite(operation.timestamp) || operation.timestamp < 0) fail(`An incomplete or duplicate operation was found in ${label}.`);
+          ids.add(operation.id);
+          if (!Array.isArray(operation.changes) || !operation.changes.length || operation.changes.length > TOTAL_CELLS) fail(`Invalid changes in ${label}.`);
+          const indexes = new Set();
+          const changes = Array.from(operation.changes).map(change => {
+            if (!change || !validIndex(change.index) || indexes.has(change.index) || !isPixelValue(change.before) || !isPixelValue(change.after)) fail(`Invalid pixel change in ${label}.`);
+            indexes.add(change.index);
+            const before = normalize(change.before), after = normalize(change.after);
+            if (before === after) fail(`An empty pixel change was found in ${label}.`);
+            return { index: change.index, before, after };
+          });
+          return { id: operation.id, type: operation.type, changes, timestamp: operation.timestamp, ...(typeof operation.transactionId === 'string' ? { transactionId: operation.transactionId } : {}) };
+        });
+      }
+      const undoStack = validateOperations(raw.undoStack, TRANSACTION_TYPES, 'undo history');
+      const redoStack = validateOperations(raw.redoStack, TRANSACTION_TYPES, 'redo history');
+      if (new Set([...undoStack, ...redoStack].map(operation => operation.id)).size !== undoStack.length + redoStack.length) fail('A transaction appears in both history stacks.');
+      const eventLog = validateOperations(raw.eventLog, EVENT_TYPES, 'the event log');
+      const reconstructed = blankBoard();
+      eventLog.forEach(event => event.changes.forEach(change => {
+        if (reconstructed[change.index] !== change.before) fail('The chronological event log is inconsistent.');
+        reconstructed[change.index] = change.after;
+      }));
+      if (!sameBoard(board, reconstructed)) fail('The board does not match its chronological event log.');
+      const undone = board.slice();
+      [...undoStack].reverse().forEach(transaction => transaction.changes.forEach(change => {
+        if (undone[change.index] !== change.after) fail('Undo history does not match the board.');
+        undone[change.index] = change.before;
+      }));
+      if (undone.some(value => value !== null)) fail('The undo history is incomplete.');
+      const redone = board.slice();
+      [...redoStack].reverse().forEach(transaction => transaction.changes.forEach(change => {
+        if (redone[change.index] !== change.before) fail('Redo history does not match the board.');
+        redone[change.index] = change.after;
+      }));
+      if (!isColor(raw.selectedColor) || typeof raw.selectedTool !== 'string' || !Object.hasOwn(TOOLS, raw.selectedTool) || typeof raw.gridVisible !== 'boolean' || !Number.isFinite(raw.zoom) || raw.zoom < .5 || raw.zoom > 3 || typeof raw.artworkName !== 'string' || !raw.artworkName.trim() || raw.artworkName.length > 64) fail('Saved interface preferences are invalid.');
+      if (raw.customColors !== undefined && (!Array.isArray(raw.customColors) || raw.customColors.length > 12 || !Array.from(raw.customColors).every(isColor))) fail('The custom color palette is invalid.');
+      if (raw.canvasBackground !== undefined && !['paper','dark','checker'].includes(raw.canvasBackground)) fail('The canvas background preference is invalid.');
+      if (raw.playbackSpeed !== undefined && ![1,2,4].includes(raw.playbackSpeed)) fail('The playback speed preference is invalid.');
+      if (raw.exportTransparent !== undefined && typeof raw.exportTransparent !== 'boolean') fail('The export preference is invalid.');
+      if (typeof raw.updatedAt !== 'string' || !Number.isFinite(Date.parse(raw.updatedAt))) fail('The save timestamp is invalid.');
+      return { version: 1, board, undoStack, redoStack, eventLog, selectedColor: normalize(raw.selectedColor), selectedTool: raw.selectedTool, customColors: [...new Set((raw.customColors || []).map(normalize))], gridVisible: raw.gridVisible, zoom: raw.zoom, artworkName: raw.artworkName.trim(), canvasBackground: raw.canvasBackground || 'paper', playbackSpeed: raw.playbackSpeed || 1, exportTransparent: raw.exportTransparent !== false, updatedAt: raw.updatedAt };
+    }
+
+    function saveState(model, storage) {
+      try {
+        const target = storage || window.localStorage;
+        const state = model.snapshot();
+        target.setItem(STORAGE_KEY, JSON.stringify(state));
+        model.updatedAt = state.updatedAt;
+        return { ok: true, updatedAt: state.updatedAt };
+      } catch (error) { return { ok: false, error: error.name === 'QuotaExceededError' ? 'Browser storage is full. Your work remains in this tab; export a PNG to keep a copy.' : 'Local storage could not be written. Your work remains available in this tab.' }; }
+    }
+
+    function loadState(storage) {
+      let text = null;
+      try { text = (storage || window.localStorage).getItem(STORAGE_KEY); }
+      catch (error) { return { state: null, error: 'Browser storage is unavailable. You can still draw and export PNGs.', kind: 'unavailable', raw: null }; }
+      if (text === null) return { state: null, error: null, raw: null };
+      try { return { state: validateState(JSON.parse(text)), error: null, raw: text }; }
+      catch (error) { return { state: null, error: `Your saved workspace could not be restored. ${error.message} The original save has not been overwritten.`, kind: 'corrupt', raw: text }; }
+    }
+
+    function getCellFromPointer(event, grid, bounds = grid.getBoundingClientRect()) {
+      if (!bounds.width || !bounds.height) return null;
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      return x >= 0 && x < 1 && y >= 0 && y < 1 ? Math.floor(y * SIZE) * SIZE + Math.floor(x * SIZE) : null;
+    }
+
+    function lineCells(start, end) {
+      let x = start % SIZE, y = Math.floor(start / SIZE);
+      const endX = end % SIZE, endY = Math.floor(end / SIZE);
+      const dx = Math.abs(endX - x), dy = -Math.abs(endY - y);
+      const sx = x < endX ? 1 : -1, sy = y < endY ? 1 : -1;
+      let error = dx + dy;
+      const indexes = [];
+      while (true) {
+        indexes.push(y * SIZE + x);
+        if (x === endX && y === endY) break;
+        const twice = 2 * error;
+        if (twice >= dy) { error += dy; x += sx; }
+        if (twice <= dx) { error += dx; y += sy; }
+      }
+      return indexes;
+    }
+
+    class PointerController {
+      constructor(model, grid, options = {}) {
+        this.model = model;
+        this.grid = grid;
+        this.pointerId = null;
+        this.lastCell = null;
+        this.locate = options.locate || ((event, bounds) => getCellFromPointer(event, grid, bounds));
+        this.onPick = options.onPick || (() => {});
+        this.onSelect = options.onSelect || (() => {});
+        this.onMessage = options.onMessage || (() => {});
+      }
+      startStroke(event) {
+        if (this.model.isReplaying() || this.pointerId !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        const index = this.locate(event, this.grid.getBoundingClientRect());
+        if (index === null) return;
+        event.preventDefault();
+        this.onSelect(index);
+        this.grid.classList.remove('keyboard-mode');
+        this.grid.focus({ preventScroll: true });
+        if (this.model.selectedTool === 'picker') {
+          const color = this.model.boardState[index];
+          if (color !== null) this.onPick(color); else this.onMessage('This pixel is transparent. Pick a painted pixel.');
+          return;
+        }
+        if (this.model.selectedTool === 'fill') { this.model.floodFill(index); return; }
+        this.pointerId = event.pointerId;
+        this.lastCell = index;
+        try { this.grid.setPointerCapture(event.pointerId); } catch (error) { /* Window-level release remains a fallback. */ }
+        this.model.startStroke(index);
+      }
+      applyPaint(event) {
+        if (this.pointerId !== event.pointerId || !this.model.activeStroke) return;
+        event.preventDefault();
+        const bounds = this.grid.getBoundingClientRect();
+        const coalesced = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
+        const events = coalesced.length ? coalesced : [event];
+        events.forEach(point => {
+          const index = this.locate(point, bounds);
+          if (index === null) { this.lastCell = null; return; }
+          (this.lastCell === null ? [index] : lineCells(this.lastCell, index)).forEach(cell => this.model.applyPaint(cell));
+          this.lastCell = index;
+        });
+      }
+      finalizeStroke(event) {
+        if (this.pointerId === null || (event && event.pointerId !== undefined && event.pointerId !== this.pointerId)) return;
+        const pointerId = this.pointerId;
+        this.pointerId = null;
+        this.lastCell = null;
+        this.model.finalizeStroke();
+        try { if (this.grid.hasPointerCapture(pointerId)) this.grid.releasePointerCapture(pointerId); } catch (error) { /* Capture may already have been released by the browser. */ }
+      }
+      bind() {
+        this.abort = new AbortController();
+        const options = { signal: this.abort.signal };
+        this.grid.addEventListener('pointerdown', event => this.startStroke(event), options);
+        this.grid.addEventListener('pointermove', event => this.applyPaint(event), options);
+        this.grid.addEventListener('lostpointercapture', event => this.finalizeStroke(event), options);
+        window.addEventListener('pointerup', event => this.finalizeStroke(event), options);
+        window.addEventListener('pointercancel', event => this.finalizeStroke(event), options);
+        window.addEventListener('blur', () => this.finalizeStroke(), options);
+      }
+    }
+
+    function buildTemplates() {
+      const templates = [];
+      function make(id, name, draw) {
+        const board = blankBoard();
+        const put = (x, y, color) => { if (x >= 0 && x < SIZE && y >= 0 && y < SIZE) board[y * SIZE + x] = color; };
+        draw(put);
+        templates.push({ id, name, board });
+      }
+      make('heart', 'A little love', put => {
+        ['..rrr...rrr..','.rrrrr.rrrrr.','rrrrrrrrrrrrr','rrrrrrrrrrrrr','.rrrrrrrrrrr.','..rrrrrrrrr..','...rrrrrrr...','....rrrrr....','.....rrr.....','......r......'].forEach((row,y) => [...row].forEach((p,x) => { if (p === 'r') put(x+1,y+3,'#de6779'); }));
+        [[4,4],[3,5],[3,6]].forEach(([x,y]) => put(x,y,'#eea0b8'));
+      });
+      make('smiley', 'Good vibes', put => {
+        for(let y=0;y<SIZE;y++) for(let x=0;x<SIZE;x++) { const r=(x-7.5)**2+(y-7.5)**2; if(r<47) put(x,y,r>34?'#f0ae70':'#f2d77b'); }
+        [[5,5],[5,6],[10,5],[10,6],[4,9],[5,10],[6,11],[7,11],[8,11],[9,11],[10,10],[11,9]].forEach(([x,y])=>put(x,y,'#513e3e'));
+      });
+      make('invader', 'Space buddy', put => {
+        ['..x.....x..','...x...x...','..xxxxxxx..','.xx.xxx.xx.','xxxxxxxxxxx','x.xxxxxxx.x','x.x.....x.x','...xx.xx...'].forEach((row,y)=>[...row].forEach((p,x)=>{if(p==='x')put(x+2,y+4,'#b9ef82');}));
+      });
+      make('cherry', 'Cherry picked', put => {
+        [[8,2],[8,3],[7,4],[9,4],[6,5],[9,5],[5,6],[10,6],[5,7],[10,7],[9,2],[10,2],[11,1],[12,1]].forEach(([x,y])=>put(x,y,'#409969'));
+        for(let y=7;y<14;y++) for(let x=1;x<15;x++) if((x-4.5)**2+(y-10)**2<10||(x-10.5)**2+(y-10)**2<10)put(x,y,y>11?'#aa435d':'#de6779');
+        [[3,8],[4,8],[3,9],[9,8],[10,8],[9,9]].forEach(([x,y])=>put(x,y,'#eea0b8'));
+      });
+      make('mushroom', 'Forest find', put => {
+        for(let y=2;y<10;y++) for(let x=1;x<15;x++) if((x-7.5)**2/46+(y-9)**2/52<1)put(x,y,'#de6779');
+        for(let y=9;y<14;y++) for(let x=5;x<11;x++)put(x,y,y===13?'#ded0ad':'#f5f4ec');
+        [[4,5],[5,5],[4,6],[5,6],[10,4],[11,4],[10,5],[11,5],[8,7],[9,7],[8,8],[9,8],[2,8],[3,8]].forEach(([x,y])=>put(x,y,'#f5f4ec'));
+        put(6,11,'#513e3e');put(9,11,'#513e3e');
+      });
+      make('landscape', 'Somewhere quiet', put => {
+        for(let y=0;y<SIZE;y++) for(let x=0;x<SIZE;x++) {
+          let color='#78c7de';
+          if((x-11)**2+(y-4)**2<7)color='#f2d77b';
+          if(y>=10-Math.max(0,5-Math.abs(x-4)))color='#409969';
+          if(y>=13-Math.max(0,6-Math.abs(x-11)))color='#286e59';
+          if(y>12)color='#b9ef82';
+          if(y>13&&x>5&&x<10)color='#4abfa7';
+          put(x,y,color);
+        }
+      });
+      return templates;
+    }
+
+    function createExportCanvas(board, { size = 512, transparent = true, background = '#efefe7' } = {}) {
+      if (![16,256,512,1024].includes(size)) throw new Error('Unsupported PNG size.');
+      const source = document.createElement('canvas');
+      source.width = source.height = SIZE;
+      const sourceContext = source.getContext('2d');
+      if (!sourceContext) throw new Error('PNG export is not available in this browser.');
+      if (!transparent) { sourceContext.fillStyle = background; sourceContext.fillRect(0,0,SIZE,SIZE); }
+      board.forEach((color,index) => { if (color !== null) { sourceContext.fillStyle = color; sourceContext.fillRect(index % SIZE,Math.floor(index / SIZE),1,1); } });
+      const output = document.createElement('canvas');
+      output.width = output.height = size;
+      const context = output.getContext('2d');
+      if (!context) throw new Error('PNG scaling is not available in this browser.');
+      context.imageSmoothingEnabled = false;
+      context.drawImage(source,0,0,size,size);
+      return output;
+    }
+
+    const $ = id => document.getElementById(id);
+    const ui = { grid:$('pixel-grid'), stage:$('canvas-stage'), palette:$('palette'), customPalette:$('custom-palette'), name:$('artwork-name'), hex:$('hex-color'), color:$('custom-color') };
+    let statsFrame = 0, clockFrame = 0, saveTimer = null, toastTimer = null, pointerController;
+    let persistenceBlocked = false, storageError = '', damagedSave = null, historyKey = '', paletteKey = '', timelineKey = '', cachedStrokesKey = -1, cachedStrokes = 0;
+    const studio = new StudioEngine({ onCell: renderCell, onChange: handleModelChange, onError: message => notify(message) });
+    const templates = buildTemplates();
+    const cells = [];
+
+    function createGrid() {
+      const fragment = document.createDocumentFragment();
+      let row;
+      for (let index = 0; index < TOTAL_CELLS; index++) {
+        if (index % SIZE === 0) {
+          row = document.createElement('div');
+          row.className = 'grid-row';
+          row.setAttribute('role','row');
+          fragment.append(row);
+        }
+        const cell = document.createElement('div');
+        cell.className = 'pixel is-empty';
+        cell.dataset.cellIndex = String(index);
+        cell.id = `pixel-${index}`;
+        cell.setAttribute('role','gridcell');
+        cell.setAttribute('aria-rowindex',String(Math.floor(index / SIZE) + 1));
+        cell.setAttribute('aria-colindex',String(index % SIZE + 1));
+        cells.push(cell);
+        row.append(cell);
+      }
+      ui.grid.replaceChildren(fragment);
+      ['ruler-x','ruler-y'].forEach(id => { for(let i=1;i<=SIZE;i++) { const tick=document.createElement('span');tick.textContent=String(i).padStart(2,'0');$(id).append(tick); } });
+    }
+
+    function renderCell(index, color) {
+      const cell = cells[index];
+      if (!cell) return;
+      cell.style.backgroundColor = color || '';
+      cell.classList.toggle('is-empty', color === null);
+      cell.setAttribute('aria-label',`Column ${index % SIZE + 1}, row ${Math.floor(index / SIZE) + 1}: ${color || 'transparent'}`);
+      if (!statsFrame) statsFrame = requestAnimationFrame(() => { statsFrame=0;renderStats(); });
+    }
+    function renderBoard() { studio.boardState.forEach((color,index) => renderCell(index,color)); }
+
+    function handleModelChange(reason) {
+      renderControls();
+      renderStats();
+      renderHistory();
+      renderReplay();
+      if (reason === 'edit' || reason === 'preference') scheduleSave();
+    }
+
+    function iconMarkup(name, extra = '') { return `<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${name}"/></svg>`; }
+    function colorContrast(color) { const parts = [1,3,5].map(offset=>parseInt(color.slice(offset,offset+2),16));return parts[0]*.299+parts[1]*.587+parts[2]*.114>145?'#23301c':'#f6f7ef'; }
+
+    function createSwatch(color,name) {
+      const button=document.createElement('button');
+      button.className='swatch';button.style.backgroundColor=color;button.style.color=colorContrast(color);button.dataset.color=color;
+      button.setAttribute('aria-label',`${name}, ${color}`);button.title=`${name} ${color.toUpperCase()}`;button.innerHTML=iconMarkup('check');
+      return button;
+    }
+    function renderPalette() {
+      const key=studio.customColors.join('|');
+      if(paletteKey!==key || !ui.palette.children.length) {
+        if(!ui.palette.children.length) PALETTE.forEach(([color,name])=>ui.palette.append(createSwatch(color,name)));
+        ui.customPalette.replaceChildren(...studio.customColors.map(color=>createSwatch(color,'Custom color')));
+        ui.customPalette.hidden=!studio.customColors.length;paletteKey=key;
+      }
+      [ui.palette,ui.customPalette].forEach(palette=>{
+        let hasSelected=false;
+        [...palette.children].forEach(button=>{const selected=button.dataset.color===studio.selectedColor;button.setAttribute('aria-pressed',String(selected));button.tabIndex=selected?0:-1;button.disabled=studio.isReplaying();if(selected)hasSelected=true;});
+        if(!hasSelected&&palette.firstElementChild)palette.firstElementChild.tabIndex=0;
+      });
+    }
+    function renderControls() {
+      const locked=studio.isReplaying();
+      $('undo-button').disabled=locked||!studio.undoStack.length;
+      $('redo-button').disabled=locked||!studio.redoStack.length;
+      $('export-button').disabled=locked;
+      ui.name.readOnly=locked;
+      $('settings-artwork-name').readOnly=locked;
+      if(document.activeElement!==ui.name)ui.name.value=studio.artworkName;
+      if(document.activeElement!==$('settings-artwork-name'))$('settings-artwork-name').value=studio.artworkName;
+      document.title=`${studio.artworkName} | PixelReplay`;
+      document.querySelectorAll('[data-tool]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.tool===studio.selectedTool));button.disabled=locked;});
+      const [label,key,icon]=TOOLS[studio.selectedTool];
+      $('active-tool-label').textContent=label;$('active-tool-key').textContent=key;$('active-tool-icon').setAttribute('href',`#i-${icon}`);
+      $('active-color-button').style.backgroundColor=studio.selectedColor;$('active-color-button').setAttribute('aria-label',`Active color ${studio.selectedColor}. Choose color.`);$('active-color-button').disabled=locked;
+      ui.color.value=studio.selectedColor;ui.color.disabled=locked;ui.hex.disabled=locked;$('add-color').disabled=locked;
+      if(document.activeElement!==ui.hex)ui.hex.value=studio.selectedColor.toUpperCase();
+      ['r','g','b'].forEach((channel,index)=>{$(`color-${channel}`).textContent=parseInt(studio.selectedColor.slice(1+index*2,3+index*2),16);});
+      ui.grid.classList.toggle('grid-off',!studio.gridVisible);ui.grid.classList.toggle('canvas-dark',studio.canvasBackground==='dark');ui.grid.classList.toggle('canvas-checker',studio.canvasBackground==='checker');ui.grid.classList.toggle('is-replaying',locked);ui.grid.setAttribute('aria-disabled',String(locked));
+      $('grid-toggle').setAttribute('aria-pressed',String(studio.gridVisible));$('settings-grid').checked=studio.gridVisible;$('canvas-background').value=studio.canvasBackground;
+      $('zoom-reset').textContent=`${Math.round(studio.zoom*100)}%`;$('zoom-in').disabled=studio.zoom>=3;$('zoom-out').disabled=studio.zoom<=.5;
+      $('canvas-hint').innerHTML=iconMarkup(locked?'history':'mouse')+`<span>${locked?'Reconstructing your creative process.':studio.selectedTool==='fill'?'Click a region to fill it with color.':studio.selectedTool==='picker'?'Click a painted pixel to pick its color.':studio.selectedTool==='eraser'?'Click or drag to erase. Nothing is permanent.':'Click to paint. Drag to create.'}</span>`;
+      renderPalette();resizeCanvas();
+    }
+    function renderStats() {
+      const counts=new Map();let painted=0;
+      studio.boardState.forEach(color=>{if(color!==null){painted++;counts.set(color,(counts.get(color)||0)+1);}});
+      const most=[...counts.entries()].sort((a,b)=>b[1]-a[1])[0];
+      $('painted-stat').textContent=String(painted);$('colors-stat').textContent=String(counts.size);$('coverage-fill').style.width=`${painted/TOTAL_CELLS*100}%`;
+      $('most-used-stat').textContent=most?most[0].toUpperCase():'--';$('most-used-swatch').style.backgroundColor=most?most[0]:'#484b52';
+      if(cachedStrokesKey!==studio.eventLog.length){cachedStrokes=studio.eventLog.filter(event=>event.type==='paint'||event.type==='erase').length;cachedStrokesKey=studio.eventLog.length;}
+      $('strokes-stat').textContent=String(cachedStrokes);$('actions-count').textContent=`${studio.eventLog.length} EVENTS`;$('undo-count').textContent=`${studio.undoStack.length} UNDO`;$('redo-count').textContent=`${studio.redoStack.length} REDO`;
+    }
+    function eventName(event) { return {paint:'Paint stroke',erase:'Eraser stroke',fill:'Region filled',clear:'Canvas cleared',template:'Template loaded',undo:'Undo',redo:'Redo'}[event.type]||'Edit'; }
+    function eventIcon(type) { return {paint:'brush',erase:'eraser',fill:'fill',clear:'trash',template:'template',undo:'undo',redo:'redo'}[type]||'history'; }
+    function renderHistory() {
+      const key=`${studio.eventLog.length}:${studio.eventLog.at(-1)?.id||''}`;
+      if(key===historyKey)return;historyKey=key;
+      $('history-empty').hidden=Boolean(studio.eventLog.length);
+      $('history-list').replaceChildren(...studio.eventLog.slice(-3).reverse().map(event=>{
+        const row=document.createElement('li');row.className='history-row';
+        const time=new Date(event.timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+        row.innerHTML=iconMarkup(eventIcon(event.type))+`<div class="history-row-main">${eventName(event)}<small>${event.changes.length} ${event.changes.length===1?'pixel':'pixels'} changed</small></div><span class="history-row-time">${time}</span>`;return row;
+      }));
+    }
+    function formatTime(ms) { const tenths=Math.floor(ms/100);return `${String(Math.floor(tenths/600)).padStart(2,'0')}:${String(Math.floor(tenths/10)%60).padStart(2,'0')}.${tenths%10}`; }
+    function renderReplay() {
+      const replay=studio.replay,total=studio.eventLog.length,percent=total?Math.round(replay.index/total*100):0;
+      $('play-button').disabled=!total;$('restart-button').disabled=!total;$('stop-button').disabled=!studio.isReplaying();
+      $('play-label').textContent=replay.status==='playing'?'Pause':replay.status==='paused'?'Resume':'Replay';$('play-icon').setAttribute('href',replay.status==='playing'?'#i-pause':'#i-play');$('play-button').title=replay.status==='playing'?'Pause replay':replay.status==='paused'?'Resume replay':'Replay artwork from blank';
+      const status={idle:'READY TO REPLAY',playing:'REPLAYING',paused:'PAUSED',complete:'REPLAY COMPLETE'}[replay.status];
+      if($('replay-status').textContent!==status)$('replay-status').textContent=status;
+      $('replay-status').dataset.state=replay.status;$('event-index').textContent=String(replay.index);$('event-total').textContent=String(total);$('progress-percent').textContent=`${percent}%`;
+      $('timeline-track').setAttribute('aria-valuenow',String(percent));$('timeline-track').setAttribute('aria-valuetext',`${replay.index} of ${total} events`);
+      $('timeline-progress-fill').style.width=`${percent}%`;$('timeline-playhead').hidden=!total;$('timeline-playhead').style.left=`calc(${percent}% - ${percent===0?0:1}px)`;
+      $('current-event').textContent=replay.status==='complete'?'Your process, beautifully reconstructed.':replay.status==='idle'?(total?'Your story is ready to replay.':"Make a mark. We'll remember it."):replay.index?`${eventName(studio.eventLog[replay.index-1])} / ${studio.eventLog[replay.index-1].changes.length} pixels`:'Starting with a blank canvas...';
+      const key=`${total}:${studio.eventLog.at(-1)?.id||''}`;
+      if(key!==timelineKey){
+        timelineKey=key;const count=Math.min(total,72);const bars=[];
+        for(let i=0;i<count;i++){const start=Math.floor(i*total/count),end=Math.floor((i+1)*total/count);const events=studio.eventLog.slice(start,end);const changes=events.reduce((sum,event)=>sum+event.changes.length,0)/events.length;const bar=document.createElement('span');bar.className='event-segment';bar.style.height=`${5+Math.min(14,Math.log2(changes+1)*2)}px`;bar.dataset.eventEnd=String(end);bar.title=start===end-1?`Event ${end}: ${eventName(events[0])}`:`Events ${start+1}-${end}`;bars.push(bar);}
+        $('timeline-segments').replaceChildren(...bars);
+      }
+      [...$('timeline-segments').children].forEach(bar=>bar.classList.toggle('processed',Number(bar.dataset.eventEnd)<=replay.index));
+      document.querySelectorAll('[data-speed]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===replay.speed)));
+      $('elapsed-time').textContent=formatTime(studio.elapsedPlaybackTime());
+      if(replay.status==='playing'&&!clockFrame)clockFrame=requestAnimationFrame(tickReplayClock);
+      else if(replay.status!=='playing'&&clockFrame){cancelAnimationFrame(clockFrame);clockFrame=0;}
+    }
+    function tickReplayClock() { clockFrame=0;const text=formatTime(studio.elapsedPlaybackTime());if($('elapsed-time').textContent!==text)$('elapsed-time').textContent=text;if(studio.replay.status==='playing')clockFrame=requestAnimationFrame(tickReplayClock); }
+
+    function resizeCanvas() {
+      const width=ui.stage.clientWidth,height=ui.stage.clientHeight;
+      if(!width||!height)return;
+      const small=window.innerWidth<=650;
+      const fitted=Math.max(144,Math.min(448,width-(small?60:116),height-(small?104:119)));
+      ui.stage.style.setProperty('--display-size',`${Math.round(fitted*studio.zoom)}px`);
+    }
+    function notify(message) {
+      $('toast-text').textContent=message;$('toast').classList.add('visible');
+      if(toastTimer!==null)clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>{$('toast').classList.remove('visible');toastTimer=null;},3300);
+    }
+    function setSaveStatus(state,label) {
+      $('save-status').dataset.state=state;$('save-label').textContent=label;
+      $('local-badge').dataset.state=state;$('local-badge').title=label;
+      $('local-badge').textContent=state==='failed'?'SAVE FAILED':state==='saving'?'SAVING':'SAVED LOCALLY';
+    }
+    function scheduleSave() {
+      if(saveTimer!==null)clearTimeout(saveTimer);
+      if(persistenceBlocked){setSaveStatus('failed','Save needs recovery');return;}
+      setSaveStatus('saving','Saving locally');
+      saveTimer=setTimeout(()=>{saveTimer=null;flushSave();},240);
+    }
+    function flushSave() {
+      if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null;}
+      if(persistenceBlocked){setSaveStatus('failed','Save needs recovery');return false;}
+      const result=saveState(studio);
+      if(result.ok){storageError='';setSaveStatus('saved','All changes saved');$('storage-info').textContent='Saved in this browser. Nothing leaves your device.';$('storage-warning').hidden=true;}
+      else{setSaveStatus('failed','Local save failed');if(storageError!==result.error)notify(result.error);storageError=result.error;$('storage-info').textContent=storageError;showStorageWarning(storageError,false);}
+      return result.ok;
+    }
+    function showStorageWarning(message,corrupt) { $('storage-warning-text').textContent=message;$('storage-warning').hidden=false;$('storage-warning-action').textContent=corrupt?'Reset local save':'Retry save';$('download-recovery').hidden=!corrupt||damagedSave===null;$('storage-info').textContent=message; }
+    function resetLocalSave() {
+      if(!window.confirm('Replace the local save with your current artwork? Your open canvas and history will be kept. A damaged previous save cannot be restored after this.'))return;
+      try{window.localStorage.removeItem(STORAGE_KEY);persistenceBlocked=false;damagedSave=null;storageError='';if(flushSave())notify('Local save reset. Your current artwork is safe.');}
+      catch(error){notify('This browser is not allowing access to local storage.');setSaveStatus('failed','Local save failed');}
+    }
+    function downloadBlob(blob,filename) { const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=filename;document.body.append(anchor);anchor.click();anchor.remove();requestAnimationFrame(()=>requestAnimationFrame(()=>URL.revokeObjectURL(url))); }
+    function filename() { return `${studio.artworkName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pixel-art'}.png`; }
+    async function exportPNG() {
+      const button=$('download-png');button.disabled=true;
+      try{
+        const canvas=createExportCanvas(studio.committedBoard(),{size:Number($('export-size').value),transparent:$('export-transparent').checked,background:$('export-background').value});
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('The browser could not encode your PNG.')),'image/png'));
+        downloadBlob(blob,filename());notify('Pixel-perfect PNG exported.');$('export-dialog').close();
+      }catch(error){notify(error.message);}finally{button.disabled=false;}
+    }
+
+    function setColor(color,{remember=false}={}) {
+      if(studio.isReplaying()||!isColor(color))return;
+      pointerController?.finalizeStroke();studio.finalizeStroke();
+      studio.selectedColor=color.toLowerCase();studio.selectedTool='brush';
+      if(remember&&!PALETTE.some(([value])=>value===studio.selectedColor)&&!studio.customColors.includes(studio.selectedColor)){studio.customColors.push(studio.selectedColor);if(studio.customColors.length>12)studio.customColors.shift();}
+      studio.onChange('preference');
+    }
+    function selectTool(tool) { if(studio.isReplaying()||!Object.hasOwn(TOOLS,tool))return;pointerController.finalizeStroke();studio.selectedTool=tool;studio.onChange('preference'); }
+    function setZoom(zoom) { studio.zoom=Math.max(.5,Math.min(3,Math.round(zoom*4)/4));studio.onChange('preference'); }
+    function toggleGrid() { studio.gridVisible=!studio.gridVisible;studio.onChange('preference'); }
+    function openDialog(id) { pointerController.finalizeStroke();const dialog=$(id);if(!dialog.open)dialog.showModal(); }
+    function openInspector(open=true) {
+      const narrow=window.innerWidth<=900,visible=narrow&&open;
+      if(!visible&&narrow&&$('inspector').contains(document.activeElement))$('inspector-toggle').focus();
+      $('app').classList.toggle('inspector-open',visible);
+      $('inspector-backdrop').hidden=!visible;
+      $('inspector-toggle').setAttribute('aria-expanded',String(visible));
+      $('inspector').inert=narrow&&!visible;
+      $('inspector').setAttribute('aria-hidden',String(narrow&&!visible));
+    }
+    function toggleReplay() { pointerController.finalizeStroke();if(studio.replay.status==='playing')studio.pauseReplay();else if(studio.replay.status==='paused')studio.resumeReplay();else if(!studio.replayFromStart())notify('Make a few marks first. Your process will appear here.'); }
+    function runUndo() { pointerController.finalizeStroke();if(studio.undo())notify('One step back. Keep exploring.'); }
+    function runRedo() { pointerController.finalizeStroke();if(studio.redo())notify('One step forward.'); }
+
+    function bindInterface() {
+      document.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>selectTool(button.dataset.tool)));
+      $('undo-button').addEventListener('click',runUndo);$('redo-button').addEventListener('click',runRedo);
+      $('clear-button').addEventListener('click',()=>{pointerController.finalizeStroke();const result=studio.clearBoard();notify(result?'Canvas cleared. Undo brings it all back.':'A fresh canvas. Ready when you are.');});
+      $('settings-button').addEventListener('click',()=>openDialog('settings-dialog'));
+      document.querySelectorAll('[data-open-shortcuts]').forEach(button=>button.addEventListener('click',()=>openDialog('shortcuts-dialog')));
+      document.querySelectorAll('[data-open-templates]').forEach(button=>button.addEventListener('click',()=>{if(studio.isReplaying()){notify('Stop the replay before loading a template.');return;}openDialog('templates-dialog');}));
+      document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
+      document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}));
+      [ui.name,$('settings-artwork-name')].forEach(input=>{
+        input.addEventListener('input',()=>{if(studio.isReplaying())return;studio.artworkName=input.value.trim().slice(0,64)||'Untitled artwork';studio.onChange('preference');});
+        input.addEventListener('blur',()=>{input.value=studio.artworkName;});
+        input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur();}});
+      });
+      [ui.palette,ui.customPalette].forEach(palette=>{
+        palette.addEventListener('click',event=>{const button=event.target.closest('[data-color]');if(button&&!button.disabled)setColor(button.dataset.color);});
+        palette.addEventListener('keydown',event=>{const buttons=[...palette.querySelectorAll('[data-color]')];const index=buttons.indexOf(document.activeElement);if(index<0||studio.isReplaying())return;const columns=palette===ui.palette?6:Math.max(1,Math.floor(palette.clientWidth/35));let next=index;if(event.key==='ArrowRight')next=(index+1)%buttons.length;else if(event.key==='ArrowLeft')next=(index-1+buttons.length)%buttons.length;else if(event.key==='ArrowDown')next=(index+columns)%buttons.length;else if(event.key==='ArrowUp')next=(index-columns+buttons.length)%buttons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return;event.preventDefault();setColor(buttons[next].dataset.color);buttons[next].focus();});
+      });
+      ui.color.addEventListener('input',()=>setColor(ui.color.value));ui.color.addEventListener('change',()=>setColor(ui.color.value,{remember:true}));
+      const applyHex=()=>{let value=ui.hex.value.trim();if(!value.startsWith('#'))value=`#${value}`;if(/^#[0-9a-f]{3}$/i.test(value))value='#'+[...value.slice(1)].map(c=>c+c).join('');if(isColor(value)){setColor(value,{remember:true});ui.hex.value=value.toUpperCase();}else{ui.hex.value=studio.selectedColor.toUpperCase();notify('Use a hex color, such as #B9EF82.');}};
+      ui.hex.addEventListener('change',applyHex);ui.hex.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();applyHex();ui.hex.blur();}});
+      $('add-color').addEventListener('click',()=>{setColor(studio.selectedColor,{remember:true});notify('Color is ready in your palette.');});
+      $('active-color-button').addEventListener('click',()=>{if(window.innerWidth<=900)openInspector();ui.color.click();});
+      $('zoom-in').addEventListener('click',()=>setZoom(studio.zoom+.25));$('zoom-out').addEventListener('click',()=>setZoom(studio.zoom-.25));$('zoom-reset').addEventListener('click',()=>setZoom(1));$('fit-button').addEventListener('click',()=>{setZoom(1);ui.stage.scrollTop=0;ui.stage.scrollLeft=0;});
+      $('grid-toggle').addEventListener('click',toggleGrid);$('settings-grid').addEventListener('change',event=>{studio.gridVisible=event.target.checked;studio.onChange('preference');});$('canvas-background').addEventListener('change',event=>{studio.canvasBackground=event.target.value;studio.onChange('preference');});
+      $('inspector-toggle').addEventListener('click',()=>openInspector(!$('app').classList.contains('inspector-open')));$('inspector-close').addEventListener('click',()=>openInspector(false));$('inspector-backdrop').addEventListener('click',()=>openInspector(false));
+      $('play-button').addEventListener('click',toggleReplay);$('restart-button').addEventListener('click',()=>{pointerController.finalizeStroke();studio.restartReplay();});$('stop-button').addEventListener('click',()=>{studio.stopReplay();notify('Replay stopped. Your artwork is restored.');});
+      document.querySelectorAll('[data-speed]').forEach(button=>button.addEventListener('click',()=>studio.changePlaybackSpeed(Number(button.dataset.speed))));
+      $('retry-save').addEventListener('click',()=>{pointerController.finalizeStroke();if(persistenceBlocked){notify('Download the damaged save or choose Reset local save before saving.');return;}if(flushSave())notify('All changes saved in this browser.');});$('reset-storage').addEventListener('click',resetLocalSave);$('storage-warning-action').addEventListener('click',()=>persistenceBlocked?resetLocalSave():flushSave());
+      $('download-recovery').addEventListener('click',()=>{if(damagedSave!==null)downloadBlob(new Blob([damagedSave],{type:'application/json'}),'pixelreplay-recovery.json');});
+      $('export-button').addEventListener('click',()=>{pointerController.finalizeStroke();$('export-filename').textContent=filename();$('export-transparent').checked=studio.exportTransparent;renderExportPreview();openDialog('export-dialog');});
+      $('export-transparent').addEventListener('change',()=>{studio.exportTransparent=$('export-transparent').checked;studio.onChange('preference');renderExportPreview();});$('export-background').addEventListener('input',renderExportPreview);$('export-form').addEventListener('submit',event=>{event.preventDefault();exportPNG();});
+      $('run-tests').addEventListener('click',()=>runTests({show:true}));$('rerun-tests').addEventListener('click',()=>runTests({show:true}));
+      bindKeyboard();
+    }
+
+    function renderExportPreview() { const transparent=$('export-transparent').checked;$('export-background-wrap').hidden=transparent;$('export-preview').style.backgroundColor=transparent?'':$('export-background').value;$('export-preview').style.backgroundImage=transparent?'':'none';$('export-preview').replaceChildren(...studio.committedBoard().map(color=>{const pixel=document.createElement('div');pixel.className='mini-pixel';if(color)pixel.style.backgroundColor=color;return pixel;})); }
+    function renderTemplates() { $('templates-grid').replaceChildren(...templates.map(template=>{const button=document.createElement('button');button.className='template-choice';button.setAttribute('aria-label',`Load ${template.name} template`);const preview=document.createElement('div');preview.className='template-preview';const grid=document.createElement('div');grid.className='mini-grid';grid.setAttribute('aria-hidden','true');template.board.forEach(color=>{const pixel=document.createElement('div');pixel.className='mini-pixel';if(color)pixel.style.backgroundColor=color;grid.append(pixel);});preview.append(grid);button.append(preview);const title=document.createElement('span');title.className='template-title';const name=document.createElement('span');name.textContent=template.name;title.append(name);title.insertAdjacentHTML('beforeend',iconMarkup('arrow'));button.append(title);button.addEventListener('click',()=>{if(studio.isReplaying()){notify('Stop the replay before loading a template.');return;}const transaction=studio.loadTemplate(template);$('templates-dialog').close();if(transaction)notify(`${template.name}, ready for your personal touch.`);});return button;})); }
+
+    let keyboardCell=0;
+    function useToolAt(index) { if(studio.isReplaying())return;pointerController.finalizeStroke();if(studio.selectedTool==='fill')studio.floodFill(index);else if(studio.selectedTool==='picker'){if(studio.boardState[index])setColor(studio.boardState[index]);else notify('This pixel is transparent.');}else{studio.startStroke(index);studio.finalizeStroke();} }
+    function bindKeyboard() {
+      ui.grid.addEventListener('keydown',event=>{
+        if(event.ctrlKey||event.metaKey||event.altKey)return;
+        let next=keyboardCell;
+        if(event.key==='ArrowLeft')next=Math.max(0,keyboardCell-1);else if(event.key==='ArrowRight')next=Math.min(TOTAL_CELLS-1,keyboardCell+1);else if(event.key==='ArrowUp')next=Math.max(0,keyboardCell-SIZE);else if(event.key==='ArrowDown')next=Math.min(TOTAL_CELLS-1,keyboardCell+SIZE);else if(event.key==='Home')next=event.shiftKey?0:Math.floor(keyboardCell/SIZE)*SIZE;else if(event.key==='End')next=event.shiftKey?TOTAL_CELLS-1:Math.floor(keyboardCell/SIZE)*SIZE+SIZE-1;else if(event.key===' '||event.key==='Enter'){if(studio.isReplaying())return;event.preventDefault();useToolAt(keyboardCell);return;}else return;
+        event.preventDefault();cells[keyboardCell].classList.remove('keyboard-cursor');keyboardCell=next;ui.grid.classList.add('keyboard-mode');cells[keyboardCell].classList.add('keyboard-cursor');ui.grid.setAttribute('aria-activedescendant',`pixel-${keyboardCell}`);
+      });
+      document.addEventListener('keydown',event=>{
+        const target=event.target instanceof Element?event.target:document.body;
+        if(event.defaultPrevented||target.closest('input,textarea,select,[contenteditable="true"]')||document.querySelector('dialog[open]'))return;
+        const key=event.key.toLowerCase(),modifier=event.ctrlKey||event.metaKey;
+        if(modifier&&key==='z'&&!event.altKey){const can=event.shiftKey?studio.redoStack.length:studio.undoStack.length||studio.activeStroke?.changes.size;if(can&&!studio.isReplaying()){event.preventDefault();event.shiftKey?runRedo():runUndo();}return;}
+        if(modifier&&key==='y'&&!event.altKey){if(studio.redoStack.length&&!studio.isReplaying()){event.preventDefault();runRedo();}return;}
+        if(modifier||event.altKey)return;
+        const tool={b:'brush',e:'eraser',g:'fill',i:'picker'}[key];
+        if(tool&&!studio.isReplaying()){event.preventDefault();selectTool(tool);}else if(key==='+'||key==='='){event.preventDefault();setZoom(studio.zoom+.25);}else if(key==='-'){event.preventDefault();setZoom(studio.zoom-.25);}else if(key==='0'){event.preventDefault();setZoom(1);}else if(key==='?'){event.preventDefault();openDialog('shortcuts-dialog');}else if(key===' '&&target!==ui.grid&&!target.closest('button')&&studio.eventLog.length){event.preventDefault();toggleReplay();}else if(key==='Escape'&&$('app').classList.contains('inspector-open')){event.preventDefault();openInspector(false);}
+      });
+    }
+
+    // Native diagnostics are defined below and use this same engine, not a duplicate implementation.
+    let lastTestReport = null;
+
+    function initialize() {
+      const restored=loadState();
+      if(restored.state)studio.hydrate(restored.state);
+      if(restored.error){storageError=restored.error;persistenceBlocked=restored.kind==='corrupt';damagedSave=restored.raw;}
+      createGrid();renderBoard();
+      pointerController=new PointerController(studio,ui.grid,{
+        onPick:color=>{setColor(color,{remember:true});notify(`Picked ${color.toUpperCase()}. Back to your brush.`);},
+        onSelect:index=>{cells[keyboardCell].classList.remove('keyboard-cursor');keyboardCell=index;ui.grid.setAttribute('aria-activedescendant',`pixel-${index}`);},
+        onMessage:notify
+      });
+      pointerController.bind();
+      bindInterface();renderTemplates();handleModelChange('initialize');openInspector(false);
+      if(restored.error){setSaveStatus('failed',persistenceBlocked?'Save needs recovery':'Local save unavailable');showStorageWarning(restored.error,persistenceBlocked);}else if(restored.state)setSaveStatus('saved','All changes saved');else scheduleSave();
+      new ResizeObserver(resizeCanvas).observe(ui.stage);
+      window.addEventListener('resize',()=>{resizeCanvas();openInspector($('app').classList.contains('inspector-open'));});
+      document.addEventListener('visibilitychange',()=>{if(document.hidden){pointerController.finalizeStroke();studio.pauseReplay();if(saveTimer!==null)flushSave();}});
+      window.addEventListener('pagehide',()=>{pointerController.finalizeStroke();studio.cancelPlayback({restore:true,notify:false});if(clockFrame){cancelAnimationFrame(clockFrame);clockFrame=0;}if(statsFrame){cancelAnimationFrame(statsFrame);statsFrame=0;}if(toastTimer!==null){clearTimeout(toastTimer);toastTimer=null;}if(!persistenceBlocked)flushSave();});
+      window.addEventListener('pageshow',event=>{if(event.persisted){renderBoard();handleModelChange('initialize');}});
+      window.addEventListener('beforeunload',()=>{pointerController.finalizeStroke();if(saveTimer!==null&&!persistenceBlocked)flushSave();});
+      requestAnimationFrame(()=>{resizeCanvas();runTests({show:new URLSearchParams(window.location.search).has('tests')});});
+    }
+
+    class TestClock {
+      constructor() { this.time=0;this.nextId=1;this.tasks=new Map(); }
+      set(callback,delay) { const id=this.nextId++;this.tasks.set(id,{id,at:this.time+delay,callback});return id; }
+      clear(id) { this.tasks.delete(id); }
+      next() { return [...this.tasks.values()].sort((a,b)=>a.at-b.at||a.id-b.id)[0]; }
+      tick(duration) {
+        const until=this.time+duration;let iterations=0;
+        while(this.tasks.size){const task=this.next();if(task.at>until)break;if(++iterations>10000)throw new Error('Uncontrolled test scheduler loop.');this.tasks.delete(task.id);this.time=task.at;task.callback();}
+        this.time=until;
+      }
+      runAll() { let iterations=0;while(this.tasks.size){if(++iterations>10000)throw new Error('Test scheduler did not become idle.');this.tick(Math.max(0,this.next().at-this.time));} }
+    }
+
+    function runTests({show=true}={}) {
+      const started=performance.now();
+      const results=[];
+      const assert=(condition,message='Assertion failed')=>{if(!condition)throw new Error(message);};
+      const equal=(actual,expected,message='Values differ')=>assert(JSON.stringify(actual)===JSON.stringify(expected),`${message}. Expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}`);
+      const throws=callback=>{let caught=false;try{callback();}catch(error){caught=true;}assert(caught,'Expected validation to reject invalid data');};
+      const test=(name,callback)=>{try{callback();results.push({name,passed:true});}catch(error){results.push({name,passed:false,error:error.message});}};
+      const fixture=()=>{
+        const clock=new TestClock(),seen=[],errors=[];
+        const model=new StudioEngine({schedule:(callback,delay)=>clock.set(callback,delay),unschedule:id=>clock.clear(id),now:()=>clock.time,eventDelay:100,onReplayEvent:event=>seen.push(event.id),onError:message=>errors.push(message)});
+        return {model,clock,seen,errors};
+      };
+      const paint=(model,indexes,color='#de6779',tool='brush')=>{model.startStroke(indexes[0],color,tool);indexes.slice(1).forEach(index=>model.applyPaint(index));return model.finalizeStroke();};
+      const memoryStorage=()=>{const values=new Map();return {getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)};};
+      const reconstruct=events=>{const board=blankBoard();events.forEach(event=>event.changes.forEach(change=>{assert(board[change.index]===change.before,'Event before value is inconsistent');board[change.index]=change.after;}));return board;};
+
+      test('01 / Exactly 256 indexed DOM cells in a 16-column CSS Grid',()=>{
+        const pixels=[...ui.grid.querySelectorAll('[data-cell-index]')];
+        equal(pixels.length,TOTAL_CELLS);equal(getComputedStyle(ui.grid).display,'grid');equal(getComputedStyle(ui.grid).gridTemplateColumns.split(/\s+/).length,SIZE);
+        const indexes=pixels.map(cell=>Number(cell.dataset.cellIndex));equal(indexes,Array.from({length:TOTAL_CELLS},(_,index)=>index));equal(new Set(indexes).size,TOTAL_CELLS);
+      });
+      test('02 / Single pixel commits one transaction and one event',()=>{
+        const {model}=fixture();paint(model,[27],'#ff0000');equal(model.boardState[27],'#ff0000');equal(model.boardState.filter(Boolean).length,1);equal(model.undoStack.length,1);equal(model.eventLog.length,1);equal(model.undoStack[0].changes,[{index:27,before:null,after:'#ff0000'}]);
+      });
+      test('03 / A five-cell continuous stroke is one logical transaction',()=>{
+        const {model}=fixture();paint(model,[1,2,3,4,5]);equal(model.undoStack.length,1);equal(model.eventLog.length,1);equal(model.undoStack[0].changes.length,5);equal(model.eventLog[0].type,'paint');
+      });
+      test('04 / Repeated visits preserve the original blue pixel',()=>{
+        const {model}=fixture();paint(model,[12],'#0000ff');model.startStroke(12,'#ff0000','brush');for(let i=0;i<8;i++)model.applyPaint(12);equal(model.activeStroke.changes.get(12).before,'#0000ff');const transaction=model.finalizeStroke();equal(transaction.changes,[{index:12,before:'#0000ff',after:'#ff0000'}]);
+      });
+      test('05 / No-op paint and empty eraser strokes produce no history',()=>{
+        const {model}=fixture();paint(model,[1]);paint(model,[1]);paint(model,[2],'#de6779','eraser');equal(model.undoStack.length,1);equal(model.eventLog.length,1);equal(model.redoStack.length,0);
+      });
+      test('06 / Undo reverses all five cells and records an inverse event',()=>{
+        const {model}=fixture();paint(model,[1,2,3,4,5]);assert(model.undo());equal(model.boardState,blankBoard());equal(model.redoStack.length,1);equal(model.eventLog.at(-1).type,'undo');assert(model.eventLog.at(-1).changes.every(change=>change.before==='#de6779'&&change.after===null));
+      });
+      test('07 / Redo restores the entire stroke with forward mutations',()=>{
+        const {model}=fixture();paint(model,[1,2,3,4,5]);const expected=model.boardState.slice();model.undo();assert(model.redo());equal(model.boardState,expected);equal(model.undoStack.length,1);equal(model.redoStack.length,0);equal(model.eventLog.at(-1).type,'redo');
+      });
+      test('08 / A, B, C, Undo C, D permanently discards the C redo branch',()=>{
+        const {model}=fixture();paint(model,[0]);paint(model,[1]);paint(model,[2]);model.undo();paint(model,[3]);equal(model.redoStack.length,0);assert(!model.redo());equal(model.boardState.slice(0,4),['#de6779','#de6779',null,'#de6779']);equal(model.undoStack.length,3);
+      });
+      test('09 / Clear is one transaction; Undo and Redo restore all pixels',()=>{
+        const {model}=fixture();paint(model,[0,20,55,255]);const expected=model.boardState.slice();model.clearBoard();equal(model.boardState,blankBoard());equal(model.undoStack.length,2);equal(model.undoStack.at(-1).type,'clear');equal(model.undoStack.at(-1).changes.length,4);model.undo();equal(model.boardState,expected);model.redo();equal(model.boardState,blankBoard());const length=model.eventLog.length;model.clearBoard();equal(model.eventLog.length,length);
+      });
+      test('10 / Independent event log reconstructs branches, undo, redo and clear',()=>{
+        const {model}=fixture();paint(model,[0],'#ff0000');paint(model,[1],'#0000ff');model.undo();paint(model,[2],'#00ff00');model.undo();model.redo();model.clearBoard();model.undo();equal(reconstruct(model.eventLog),model.boardState);equal(model.eventLog.map(event=>event.type),['paint','paint','undo','paint','undo','redo','clear','undo']);equal(new Set(model.eventLog.map(event=>event.id)).size,model.eventLog.length);
+      });
+      test('11 / Replay starts blank, applies every event once, preserves history',()=>{
+        const {model,clock,seen,errors}=fixture();paint(model,[0,1]);paint(model,[7],'#0000ff');model.undo();model.redo();model.clearBoard();model.undo();const expected=model.boardState.slice(),history=JSON.stringify([model.undoStack,model.redoStack,model.eventLog]);assert(model.replayFromStart());equal(model.boardState,blankBoard());equal(model.replay.index,0);assert(!model.startStroke(99));clock.runAll();equal(model.boardState,expected);equal(seen,model.eventLog.map(event=>event.id));equal(model.replay.status,'complete');equal(JSON.stringify([model.undoStack,model.redoStack,model.eventLog]),history);equal(errors,[]);
+      });
+      test('12 / Live 1x to 2x to 4x changes keep position and exact event order',()=>{
+        const {model,clock,seen}=fixture();for(let i=0;i<6;i++)paint(model,[i]);const expected=model.boardState.slice();model.replayFromStart();clock.tick(100);equal(model.replay.index,1);const generation=model.replay.generation;model.changePlaybackSpeed(2);equal(model.replay.index,1);equal(model.replay.generation,generation);clock.tick(100);equal(model.replay.index,2);model.changePlaybackSpeed(4);clock.tick(50);equal(model.replay.index,3);equal(clock.next().at-clock.time,25);clock.runAll();equal(model.boardState,expected);equal(seen,model.eventLog.map(event=>event.id));
+      });
+      test('13 / Pause freezes board and index; Resume processes the next event',()=>{
+        const {model,clock,seen}=fixture();for(let i=0;i<5;i++)paint(model,[i]);model.replayFromStart();clock.tick(200);const expected=model.boardState.slice(),index=model.replay.index,stale=clock.next().callback;assert(model.pauseReplay());equal(clock.tasks.size,0);clock.tick(1000);stale();equal(model.boardState,expected);equal(model.replay.index,index);assert(model.resumeReplay());clock.tick(99);equal(model.replay.index,index);clock.tick(1);equal(model.replay.index,index+1);clock.runAll();equal(seen,model.eventLog.map(event=>event.id));
+      });
+      test('14 / Clear during replay invalidates stale callbacks and is undoable',()=>{
+        const {model,clock}=fixture();for(let i=0;i<5;i++)paint(model,[i]);const artwork=model.boardState.slice();model.replayFromStart();clock.tick(100);const stale=clock.next().callback,generation=model.replay.generation;model.clearBoard();assert(model.replay.generation>generation);equal(model.replay.status,'idle');equal(clock.tasks.size,0);equal(model.undoStack.at(-1).changes.length,5);equal(model.eventLog.at(-1).type,'clear');stale();clock.tick(10000);equal(model.boardState,blankBoard());model.undo();equal(model.boardState,artwork);equal(reconstruct(model.eventLog),artwork);
+      });
+      test('15 / Delegated pointer controller commits a release outside the grid',()=>{
+        const {model}=fixture();const grid=document.createElement('div');const controller=new PointerController(model,grid,{locate:event=>event.index});const event=index=>({index,pointerId:7,pointerType:'mouse',button:0,preventDefault(){}});controller.startStroke(event(5));controller.applyPaint(event(9));controller.finalizeStroke(event(null));equal(controller.pointerId,null);equal(model.activeStroke,null);equal(model.undoStack.length,1);equal(model.undoStack[0].changes.length,5);controller.applyPaint(event(10));equal(model.boardState[10],null);
+      });
+      test('16 / Storage round-trip restores board, stacks, log and preferences',()=>{
+        const {model}=fixture(),storage=memoryStorage();paint(model,[0]);paint(model,[1],'#0000ff');model.undo();model.selectedColor='#8c70cf';model.selectedTool='eraser';model.customColors=['#abc123'];model.gridVisible=false;model.zoom=1.5;model.artworkName='Persistence study';model.changePlaybackSpeed(2);assert(saveState(model,storage).ok);const loaded=loadState(storage);assert(!loaded.error,loaded.error);const restored=fixture();restored.model.hydrate(loaded.state);equal(restored.model.boardState,model.boardState);equal(restored.model.redoStack,model.redoStack);equal(restored.model.selectedTool,'eraser');equal(restored.model.selectedColor,'#8c70cf');equal(restored.model.zoom,1.5);equal(restored.model.gridVisible,false);equal(restored.model.replay.speed,2);assert(restored.model.redo());assert(restored.model.undo());const expected=restored.model.boardState.slice();restored.model.replayFromStart();restored.clock.runAll();equal(restored.model.boardState,expected);
+      });
+      test('17 / Malformed JSON and unsupported versions recover without overwriting',()=>{
+        const storage=memoryStorage();storage.setItem(STORAGE_KEY,'{broken-json');const malformed=loadState(storage);equal(malformed.state,null);equal(malformed.kind,'corrupt');equal(storage.getItem(STORAGE_KEY),'{broken-json');const {model}=fixture();const snapshot=model.snapshot();snapshot.version=99;storage.setItem(STORAGE_KEY,JSON.stringify(snapshot));const unsupported=loadState(storage);equal(unsupported.kind,'corrupt');assert(unsupported.error.includes('unsupported'));equal(fixture().model.boardState,blankBoard());
+      });
+      test('18 / Iterative flood fill respects connected regions and row boundaries',()=>{
+        const {model}=fixture();paint(model,Array.from({length:SIZE},(_,y)=>y*SIZE+8),'#202227');const filled=model.floodFill(0,'#f0ae70');equal(filled.changes.length,128);equal(model.undoStack.length,2);for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)equal(model.boardState[y*SIZE+x],x<8?'#f0ae70':x===8?'#202227':null);const count=model.eventLog.length;model.floodFill(0,'#f0ae70');equal(model.eventLog.length,count);equal(model.floodFill(15,'#78c7de').changes.length,112);model.undo();equal(model.boardState[15],null);
+      });
+      test('19 / PNG export has correct dimensions, colors, alpha and crisp scaling',()=>{
+        const board=blankBoard();board[0]='#ff0000';board[1]='#00ff00';board[16]='#0000ff';const canvas=createExportCanvas(board,{size:512});equal([canvas.width,canvas.height],[512,512]);const context=canvas.getContext('2d');equal(context.imageSmoothingEnabled,false);const pixel=(x,y)=>[...context.getImageData(x,y,1,1).data];equal(pixel(0,0),[255,0,0,255]);equal(pixel(31,31),[255,0,0,255]);equal(pixel(32,0),[0,255,0,255]);equal(pixel(0,32),[0,0,255,255]);equal(pixel(64,0),[0,0,0,0]);assert(canvas.toDataURL('image/png').startsWith('data:image/png;base64,'));const solid=createExportCanvas(board,{size:16,transparent:false,background:'#efefe7'});equal([...solid.getContext('2d').getImageData(2,0,1,1).data],[239,239,231,255]);
+      });
+      test('20 / Repeated start, stop and restart never leave duplicate timers',()=>{
+        const {model,clock,seen}=fixture();paint(model,[0]);paint(model,[1]);paint(model,[2]);const expected=model.boardState.slice(),stale=[];
+        for(let i=0;i<6;i++){model.replayFromStart();equal(clock.tasks.size,1);clock.tick(100);stale.push(clock.next().callback);model.stopReplay();equal(clock.tasks.size,0);equal(model.boardState,expected);}
+        seen.length=0;model.replayFromStart();model.restartReplay();equal(clock.tasks.size,1);stale.forEach(callback=>callback());equal(model.replay.index,0);clock.runAll();equal(seen,model.eventLog.map(event=>event.id));equal(model.boardState,expected);equal(clock.tasks.size,0);
+      });
+      test('21 / Pointer cancellation and focus-loss cleanup keep a committed stroke',()=>{
+        const {model}=fixture(),grid=document.createElement('div');const controller=new PointerController(model,grid,{locate:event=>event.index});controller.startStroke({index:3,pointerId:10,pointerType:'touch',button:0,preventDefault(){}});controller.finalizeStroke({pointerId:11});equal(controller.pointerId,10);controller.finalizeStroke();equal(controller.pointerId,null);equal(model.activeStroke,null);equal(model.undoStack.length,1);equal(model.boardState[3],model.selectedColor);
+      });
+      test('22 / Explicit stroke cancellation restores originals without an event',()=>{
+        const {model}=fixture();paint(model,[0],'#0000ff');model.startStroke(0,'#ff0000','brush');model.applyPaint(1);model.cancelStroke();equal(model.boardState[0],'#0000ff');equal(model.boardState[1],null);equal(model.undoStack.length,1);equal(model.eventLog.length,1);equal(model.activeStroke,null);
+      });
+      test('23 / Pointer mapping works under capture and interpolates fast movement',()=>{
+        const grid=document.createElement('div'),bounds={left:100,top:100,width:320,height:320};equal(getCellFromPointer({clientX:130,clientY:150},grid,bounds),33);equal(getCellFromPointer({clientX:419,clientY:419},grid,bounds),255);equal(getCellFromPointer({clientX:420,clientY:200},grid,bounds),null);equal(getCellFromPointer({clientX:99,clientY:100},grid,bounds),null);equal(lineCells(0,4),[0,1,2,3,4]);const diagonal=lineCells(0,255);equal(diagonal.length,16);equal(diagonal[0],0);equal(diagonal.at(-1),255);assert(diagonal.every(validIndex));
+      });
+      test('24 / Quota and unavailable storage failures never report success',()=>{
+        const {model}=fixture();const full={setItem(){throw new DOMException('Quota exceeded','QuotaExceededError');}};const result=saveState(model,full);equal(result.ok,false);assert(result.error.includes('full'));equal(model.updatedAt,null);const denied=loadState({getItem(){throw new Error('Access denied');}});equal(denied.kind,'unavailable');equal(denied.state,null);equal(loadState(memoryStorage()).state,null);
+      });
+      test('25 / Validation rejects duplicate changes, broken log and incomplete history',()=>{
+        const {model}=fixture();paint(model,[0,1]);const copy=()=>JSON.parse(JSON.stringify(model.snapshot()));let state=copy();state.eventLog[0].changes.push({...state.eventLog[0].changes[0]});throws(()=>validateState(state));state=copy();state.eventLog[0].changes[0].before='#0000ff';throws(()=>validateState(state));state=copy();state.undoStack=[];throws(()=>validateState(state));state=copy();delete state.undoStack[0].changes[0].before;throws(()=>validateState(state));state=copy();state.board.pop();throws(()=>validateState(state));state=copy();state.board=Array(TOTAL_CELLS);throws(()=>validateState(state));state=copy();state.selectedTool=['brush'];throws(()=>validateState(state));state=copy();state.eventLog=[,];throws(()=>validateState(state));assert(validateState(copy()));
+      });
+      test('26 / Preference saves during replay retain the full committed artwork',()=>{
+        const {model,clock}=fixture(),storage=memoryStorage();paint(model,[0]);paint(model,[1]);paint(model,[2]);const expected=model.boardState.slice();model.replayFromStart();clock.tick(100);model.changePlaybackSpeed(4);assert(saveState(model,storage).ok);const restored=loadState(storage);assert(!restored.error,restored.error);equal(restored.state.board,expected);equal(restored.state.playbackSpeed,4);model.stopReplay();equal(model.boardState,expected);
+      });
+      test('27 / Rendering touches affected pixels only; no-op does not erase redo',()=>{
+        const {model}=fixture();const changed=[];model.onCell=index=>changed.push(index);paint(model,[0,1,2,2,1,0]);equal(changed,[0,1,2]);changed.length=0;model.undo();equal(changed,[0,1,2]);const history=model.eventLog.length;paint(model,[10],'#de6779','eraser');equal(model.redoStack.length,1);equal(model.eventLog.length,history);model.redo();equal(model.boardState.slice(0,3),['#de6779','#de6779','#de6779']);
+      });
+      test('28 / Every starter template is editable, undoable and replayable',()=>{
+        templates.forEach(template=>{const {model,clock}=fixture();equal(template.board.length,TOTAL_CELLS);assert(template.board.every(isPixelValue));const transaction=model.loadTemplate(template);assert(transaction);equal(model.undoStack.length,1);equal(model.eventLog.length,1);equal(model.boardState,template.board);model.undo();equal(model.boardState,blankBoard());model.redo();model.replayFromStart();clock.runAll();equal(model.boardState,template.board);assert(validateState(JSON.parse(JSON.stringify(model.snapshot()))));});
+      });
+      test('29 / An interrupted replay restores artwork and always unlocks editing',()=>{
+        const {model,clock,errors}=fixture();paint(model,[0]);paint(model,[1]);const artwork=model.boardState.slice(),history=JSON.stringify([model.undoStack,model.redoStack,model.eventLog]);model.onReplayEvent=()=>{throw new Error('Injected playback interruption');};model.replayFromStart();clock.tick(100);equal(model.boardState,artwork);equal(model.isReplaying(),false);equal(clock.tasks.size,0);equal(errors,['Injected playback interruption']);equal(JSON.stringify([model.undoStack,model.redoStack,model.eventLog]),history);assert(model.startStroke(2));model.finalizeStroke();equal(model.boardState[2],model.selectedColor);
+      });
+
+      lastTestReport={passed:results.filter(result=>result.passed).length,total:results.length,duration:performance.now()-started,results,ranAt:new Date().toISOString()};
+      $('test-summary').textContent=`${lastTestReport.passed} / ${lastTestReport.total} checks passed`;$('test-duration').textContent=`${lastTestReport.duration.toFixed(1)} ms`;
+      $('test-results').replaceChildren(...results.map(result=>{const row=document.createElement('li');row.className=`test-result${result.passed?'':' failed'}`;const badge=document.createElement('span');badge.className='test-badge';badge.textContent=result.passed?'PASS':'FAIL';const text=document.createElement('div');const title=document.createElement('strong');title.textContent=result.name;text.append(title);if(result.error){const error=document.createElement('small');error.textContent=result.error;text.append(error);}row.append(badge,text);return row;}));
+      $('diagnostics-info').textContent=`${lastTestReport.passed} of ${lastTestReport.total} checks passed in ${lastTestReport.duration.toFixed(1)} ms. Run again to inspect.`;
+      if(show)openDialog('tests-dialog');
+      return lastTestReport;
+    }
+
+    initialize();
+    window.PixelReplay=Object.freeze({version:'2026.1',engine:studio,runTests,validateState,createExportCanvas,get testReport(){return lastTestReport;}});
+  })();
+  </script>
+</body>
+</html>
